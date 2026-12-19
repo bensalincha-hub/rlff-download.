@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RLFF Download - Téléchargez vos contenus autorisés facilement.">
+  <title>RLFF DOWNLOAD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+
+<header>
+  <nav class="language-menu">
+    <button onclick="changeLanguage('fr')">FR</button>
+    <button onclick="changeLanguage('en')">EN</button>
+    <button onclick="changeLanguage('es')">ES</button>
+  </nav>
+
+  <h1>RLFF DOWNLOAD</h1>
+  <p id="subtitle">Le téléchargement simplifié.</p>
+</header>
+
+
+<main>
+  <div class="download-box">
+    <h2>Téléchargez vos contenus</h2>
+    <p>Collez le lien de votre contenu autorisé ci-dessous.</p>
+
+    <
+<input
+  id="videoLink"
+  type="url"
+  placeholder="Collez votre lien ici..."
+>
+
+<button type="button" onclick="checkLink()">
+  CONTINUER
+</button>
+
+<p id="message"></p>
+
+
+<div id="videoPreview" class="video-preview" hidden>
+
+  <h3>Aperçu du contenu</h3>
+
+<div id="tiktokPlayer"></div>
+
+  <div class="video-info">
+    <p id="platformName">Plateforme : —</p>
+    <p id="creatorName">Créateur : Informations indisponibles</p>
+    <p id="videoStatus">Statut : En attente de vérification</p>
+  </div>
+
+</div>
+
+  <p id="platformName"></p>
+</div>
+
+  </div>
+</main>
+
+
+<script>
+function changeLanguage(lang) {
+  const translations = {
+    fr: {
+      subtitle: "Le téléchargement simplifié.",
+      title: "Téléchargez vos contenus",
+      description: "Collez le lien de votre contenu autorisé ci-dessous.",
+      placeholder: "Collez votre lien ici...",
+      button: "CONTINUER"
+    },
+    en: {
+      subtitle: "Downloading made simple.",
+      title: "Download your content",
+      description: "Paste the link to content you are authorized to download.",
+      placeholder: "Paste your link here...",
+      button: "CONTINUE"
+    },
+    es: {
+      subtitle: "Descargar nunca fue tan fácil.",
+      title: "Descarga tu contenido",
+      description: "Pega el enlace del contenido que tienes permiso para descargar.",
+      placeholder: "Pega tu enlace aquí...",
+      button: "CONTINUAR"
+    }
+  };
+
+  const t = translations[lang];
+
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.querySelector(".download-box h2").textContent = t.title;
+  document.querySelector(".download-box p").textContent = t.description;
+  document.querySelector("input").placeholder = t.placeholder;
+  document.querySelector("button[type='button']").textContent = t.button;
+}
+</script>
+
+<script>
+
+
+function checkLink() {
+  const input = document.getElementById("videoLink");
+  const message = document.getElementById("message");
+  const preview = document.getElementById("videoPreview");
+  const platform = document.getElementById("platformName");
+  const player = document.getElementById("tiktokPlayer");
+
+  const link = input.value.trim();
+  player.innerHTML = "";
+
+  let url;
+
+  try {
+    url = new URL(link);
+  } catch {
+    message.textContent = "Lien invalide.";
+    preview.hidden = true;
+    return;
+  }
+
+  const host = url.hostname.toLowerCase();
+
+  const isTikTok =
+    host === "tiktok.com" || host.endsWith(".tiktok.com");
+
+  const isInstagram =
+    host === "instagram.com" || host.endsWith(".instagram.com");
+
+  if (url.protocol !== "https:" || (!isTikTok && !isInstagram)) {
+    message.textContent = "Lien non reconnu.";
+    preview.hidden = true;
+    return;
+  }
+
+  preview.hidden = false;
+
+  if (isTikTok) {
+    const match = url.pathname.match(/\/video\/(\d+)/);
+
+    if (!match) {
+      message.textContent =
+        "Identifiant vidéo introuvable. Utilisez le lien complet TikTok.";
+      player.innerHTML = "";
+      return;
+    }
+
+    const videoId = match[1];
+
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://www.tiktok.com/player/v1/" + videoId;
+    iframe.width = "100%";
+    iframe.height = "580";
+    iframe.allow = "fullscreen";
+    iframe.loading = "lazy";
+    iframe.title = "Aperçu TikTok";
+
+    player.appendChild(iframe);
+
+    platform.textContent = "Plateforme : TikTok";
+    message.textContent = "Lecteur TikTok préparé !";
+
+  } else {
+    platform.textContent = "Plateforme : Instagram";
+    message.textContent =
+      "Lien Instagram reconnu. Son lecteur sera ajouté ensuite.";
+  }
+
+  message.style.color = "#a855f7";
+}
+
+
+</script>
+
+</body>
+</html>
