@@ -1,0 +1,153 @@
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #080812;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 40px 18px;
+}
+
+header {
+  margin-top: 65px;
+  margin-bottom: 55px;
+}
+
+h1 {
+  color: #a855f7;
+  font-size: 30px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 18px #9333ea;
+}
+
+header p {
+  color: #c4b5fd;
+  margin-top: 15px;
+  font-size: 17px;
+}
+
+.download-box {
+  max-width: 480px;
+  margin: auto;
+  padding: 28px 18px;
+  background: #121225;
+  border: 1px solid #7133a8;
+  border-radius: 18px;
+  box-shadow: 0 0 25px #6b21a833;
+}
+
+.download-box h2 {
+  color: white;
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.download-box p {
+  color: #c4b5fd;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #7540a8;
+  background: #080812;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+input::placeholder {
+  color: #9991ad;
+}
+
+button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #9333ea;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.language-menu {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 30px;
+}
+
+.language-menu button {
+  width: auto;
+  margin-top: 0;
+  padding: 9px 14px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.video-preview {
+  width: 100%;
+  max-width: 480px;
+  margin: 25px auto;
+  padding: 20px;
+  background: #121225;
+  border: 1px solid #9333ea;
+  border-radius: 16px;
+  box-shadow: 0 0 22px #9333ea33;
+  text-align: left;
+}
+
+.video-preview h3 {
+  color: #c084fc;
+  text-align: center;
+  margin-bottom: 18px;
+  font-size: 19px;
+}
+
+.preview-placeholder {
+  width: 100%;
+  min-height: 160px;
+  background: #080812;
+  border: 1px dashed #9333ea;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-placeholder span {
+  color: #c084fc;
+  font-size: 42px;
+}
+
+.preview-placeholder p {
+  color: #aaa0c2;
+  font-size: 14px;
+}
+
+.video-info {
+  margin-top: 18px;
+}
+
+.video-info p {
+  color: #c4b5fd;
+  font-size: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff12;
+}
