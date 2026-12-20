@@ -53,7 +53,10 @@
   <div class="video-info">
     <p id="platformName">Plateforme : —</p>
     <p id="creatorName">Créateur : Informations indisponibles</p>
-    <p id="videoStatus">Statut : En attente de vérification</p>
+    <p id="videoStatus">Statut : En attente de vérification</p> 
+    <button id="downloadButton" hidden>
+  TÉLÉCHARGER LA VIDÉO
+</button>
   </div>
 
 </div>
@@ -113,6 +116,8 @@ async function checkLink() {
   const player = document.getElementById("tiktokPlayer");
 
   const link = input.value.trim();
+  const downloadButton = document.getElementById("downloadButton");
+downloadButton.hidden = true;
   player.innerHTML = "";
   preview.hidden = true;
 
@@ -168,6 +173,7 @@ async function checkLink() {
       player.appendChild(iframe);
 
       message.textContent = "Lien TikTok reconnu !";
+      downloadButton.hidden = false;
 
     } catch (error) {
       message.textContent = error.message;
