@@ -12,6 +12,8 @@ const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
 const TIKTOK_REDIRECT_URI =
   process.env.TIKTOK_REDIRECT_URI ||
   "https://rlff-download.onrender.com/auth/tiktok/callback";
+// Stockage temporaire des connexions TikTok
+const tiktokSessions = new Map();
 app.use(express.json());
 app.use(express.static(__dirname));
 
@@ -162,7 +164,7 @@ app.get("/auth/tiktok", (req, res) => {
   );
 });
 
-// Recevoir le retour de TikTok
+/// Recevoir le retour et échanger le code contre les jetons TikTok
 app.get("/auth/tiktok/callback", async (req, res) => {
   const cookies = (req.headers.cookie || "").split(";");
 
@@ -187,7 +189,7 @@ app.get("/auth/tiktok/callback", async (req, res) => {
 
   if (req.query.error) {
     return res.status(400).send(
-      "Connexion TikTok refusée."
+      "Connexion refusée par TikTok."
     );
   }
 
@@ -197,9 +199,70 @@ app.get("/auth/tiktok/callback", async (req, res) => {
     );
   }
 
-  return res.send(
-    "Retour TikTok reçu. La prochaine étape est la validation du jeton."
-  );
+  if (!TIKTOK_CLIENT_KEY || !process.env.TIKTOK_CLIENT_SECRET) {
+    return res.status(500).send(
+      "Les identifiants TikTok ne sont pas configurés."
+    );
+  }
+
+  try {
+    const body = new URLSearchParams({
+      client_key: TIKTOK_CLIENT_KEY,
+      client_secret: process.env.TIKTOK_CLIENT_SECRET,
+      code: req.query.code,
+      grant_type: "authorization_code",
+      redirect_uri: TIKTOK_REDIRECT_URI
+    });
+
+    const response = await fetch(
+      "https://open.tiktokapis.com/v2/oauth/token/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Cache-Control": "no-cache"
+        },
+        body: body.toString()
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.access_token) {
+      console.error("Erreur TikTok :", data.error || data);
+      return res.status(400).send(
+        "TikTok n'a pas pu terminer la connexion. Réessayez plus tard."
+      );
+    }
+
+    const sessionId = crypto.randomBytes(32).toString("hex");
+
+    tiktokSessions.set(sessionId, {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      openId: data.open_id,
+      expiresIn: data.expires_in,
+      refreshExpiresIn: data.refresh_expires_in,
+      createdAt: Date.now()
+    });
+
+    res.setHeader(
+      "Set-Cookie",
+      "rlff_session=" + sessionId +
+      "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400"
+    );
+
+    return res.send(
+      "Connexion TikTok réussie ! RLFF DOWNLOAD a reçu l'autorisation."
+    );
+
+  } catch (error) {
+    console.error("Erreur de connexion TikTok :", error.message);
+
+    return res.status(500).send(
+      "Une erreur est survenue pendant la connexion TikTok."
+    );
+  }
 });
 app.listen(PORT, () => {
   console.log(`RLFF DOWNLOAD running on port ${PORT}`);
