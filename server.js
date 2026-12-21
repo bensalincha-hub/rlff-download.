@@ -3,10 +3,15 @@ const express = require("express");
 const path = require("path");
 const dns = require("dns").promises;
 const net = require("net");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
+const TIKTOK_REDIRECT_URI =
+  process.env.TIKTOK_REDIRECT_URI ||
+  "https://rlff-download.onrender.com/auth/tiktok/callback";
 app.use(express.json());
 app.use(express.static(__dirname));
 
@@ -128,7 +133,74 @@ app.get("/resolve", async (req, res) => {
     });
   }
 });
+// Démarrer la connexion TikTok
+app.get("/auth/tiktok", (req, res) => {
+  if (!TIKTOK_CLIENT_KEY) {
+    return res.status(500).send(
+      "Configuration TikTok incomplète."
+    );
+  }
 
+  const state = crypto.randomBytes(32).toString("hex");
+
+  res.setHeader(
+    "Set-Cookie",
+    `tiktok_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`
+  );
+
+  const params = new URLSearchParams({
+    client_key: TIKTOK_CLIENT_KEY,
+    response_type: "code",
+    scope: "user.info.basic,video.list",
+    redirect_uri: TIKTOK_REDIRECT_URI,
+    state: state
+  });
+
+  res.redirect(
+    "https://www.tiktok.com/v2/auth/authorize/?" +
+    params.toString()
+  );
+});
+
+// Recevoir le retour de TikTok
+app.get("/auth/tiktok/callback", async (req, res) => {
+  const cookies = (req.headers.cookie || "").split(";");
+
+  const stateCookie = cookies
+    .map(cookie => cookie.trim())
+    .find(cookie => cookie.startsWith("tiktok_state="));
+
+  const savedState = stateCookie
+    ? stateCookie.substring("tiktok_state=".length)
+    : "";
+
+  res.setHeader(
+    "Set-Cookie",
+    "tiktok_state=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+  );
+
+  if (!savedState || savedState !== req.query.state) {
+    return res.status(403).send(
+      "Échec de la vérification de sécurité."
+    );
+  }
+
+  if (req.query.error) {
+    return res.status(400).send(
+      "Connexion TikTok refusée."
+    );
+  }
+
+  if (!req.query.code) {
+    return res.status(400).send(
+      "Code de connexion manquant."
+    );
+  }
+
+  return res.send(
+    "Retour TikTok reçu. La prochaine étape est la validation du jeton."
+  );
+});
 app.listen(PORT, () => {
   console.log(`RLFF DOWNLOAD running on port ${PORT}`);
 });
