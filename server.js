@@ -264,9 +264,7 @@ app.get("/auth/tiktok/callback", async (req, res) => {
     );
   }
 });
-app.listen(PORT, () => {
-  console.log(`RLFF DOWNLOAD running on port ${PORT}`);
-});
+
 // Récupérer les informations du compte TikTok connecté
 app.get("/api/tiktok/me", async (req, res) => {
   try {
@@ -286,6 +284,10 @@ app.get("/api/tiktok/me", async (req, res) => {
         message: "Veuillez d'abord connecter votre compte TikTok."
       });
     }
+    // Démarrage du serveur après le chargement de toutes les routes
+app.listen(PORT, () => {
+  console.log(`RLFF DOWNLOAD running on port ${PORT}`);
+});
 
     const session = tiktokSessions.get(sessionId);
 
