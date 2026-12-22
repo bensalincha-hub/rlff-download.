@@ -55,6 +55,25 @@
 
   <p id="originalMessage"></p>
 </section>
+  
+<!-- Importer une photo originale -->
+<section style="max-width:500px;margin:30px auto;padding:20px;text-align:center;">
+  <h2>Télécharger une photo originale</h2>
+  <p>Sélectionnez une photo enregistrée sur votre appareil.</p>
+
+  <input type="file" id="originalPhoto" accept="image/*">
+
+  <img id="photoPreview" hidden alt="Aperçu de la photo"
+       style="width:100%;margin-top:20px;border-radius:12px;">
+
+  <button type="button" id="photoDownloadButton" hidden
+          style="margin-top:15px;padding:14px 22px;cursor:pointer;">
+    TÉLÉCHARGER MA PHOTO
+  </button>
+
+  <p id="photoMessage"></p>
+</section>
+
   <div class="download-box">
     <h2>Téléchargez vos contenus</h2>
     <p>Collez le lien de votre contenu autorisé ci-dessous.</p>
@@ -362,5 +381,64 @@ downloadButton.addEventListener("click", () => {
   originalMessage.textContent = "Téléchargement lancé !";
 });
 </script>
+  
+<script>
+// Télécharger une photo sélectionnée par l'utilisateur
+const photoInput = document.getElementById("originalPhoto");
+const photoPreview = document.getElementById("photoPreview");
+const photoDownloadButton = document.getElementById("photoDownloadButton");
+const photoMessage = document.getElementById("photoMessage");
+
+let originalPhotoURL = null;
+let originalPhotoFile = null;
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+
+  photoDownloadButton.hidden = true;
+  photoPreview.hidden = true;
+  originalPhotoFile = null;
+
+  if (originalPhotoURL) {
+    URL.revokeObjectURL(originalPhotoURL);
+    originalPhotoURL = null;
+  }
+
+  if (!file) {
+    photoMessage.textContent = "";
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    photoMessage.textContent = "Veuillez sélectionner une image.";
+    return;
+  }
+
+  originalPhotoFile = file;
+  originalPhotoURL = URL.createObjectURL(file);
+
+  photoPreview.src = originalPhotoURL;
+  photoPreview.hidden = false;
+  photoDownloadButton.hidden = false;
+  photoMessage.textContent = "Photo prête : " + file.name;
+});
+
+photoDownloadButton.addEventListener("click", () => {
+  if (!originalPhotoFile || !originalPhotoURL) {
+    photoMessage.textContent = "Aucune photo sélectionnée.";
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.href = originalPhotoURL;
+  link.download = originalPhotoFile.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  photoMessage.textContent = "Téléchargement lancé !";
+});
+</script>
+
 </body>
 </html>
