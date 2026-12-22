@@ -135,6 +135,91 @@ app.get("/resolve", async (req, res) => {
     });
   }
 });
+
+// Télécharger un fichier média depuis une URL directe autorisée
+app.get("/download", async (req, res) => {
+  try {
+    const mediaUrl = new URL(req.query.url || "");
+
+    if (
+      mediaUrl.protocol !== "https:" ||
+      !["media.example.com"].includes(mediaUrl.hostname)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Source média non autorisée."
+      });
+    }
+
+    const addresses = await dns.lookup(mediaUrl.hostname, {
+      all: true,
+      verbatim: true
+    });
+
+    if (!addresses.length || addresses.some(a => !isPublicIP(a.address))) {
+      return res.status(400).json({
+        success: false,
+        message: "Adresse réseau non autorisée."
+      });
+    }
+
+    const response = await fetch(mediaUrl, {
+      redirect: "error",
+      signal: AbortSignal.timeout(30000)
+    });
+
+    if (!response.ok) {
+      return res.status(502).json({
+        success: false,
+        message: "Le fichier média est inaccessible."
+      });
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!/^(video\/|image\/)/i.test(contentType)) {
+      return res.status(415).json({
+        success: false,
+        message: "Le lien ne contient pas un fichier vidéo ou image."
+      });
+    }
+
+    const size = Number(response.headers.get("content-length") || 0);
+
+    if (size > 100 * 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        message: "Le fichier dépasse la limite de 100 Mo."
+      });
+    }
+
+    res.setHeader("Content-Type", contentType);
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="rlff-media"'
+    );
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+
+    if (buffer.length > 100 * 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        message: "Le fichier dépasse la limite de 100 Mo."
+      });
+    }
+
+    return res.send(buffer);
+
+  } catch (error) {
+    console.error("Erreur téléchargement :", error.message);
+
+    return res.status(400).json({
+      success: false,
+      message: "Impossible de récupérer ce média."
+    });
+  }
+});
+
 // Démarrer la connexion TikTok
 app.get("/auth/tiktok", (req, res) => {
   if (!TIKTOK_CLIENT_KEY) {
