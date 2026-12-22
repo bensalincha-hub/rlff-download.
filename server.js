@@ -153,7 +153,7 @@ app.get("/auth/tiktok", (req, res) => {
   const params = new URLSearchParams({
     client_key: TIKTOK_CLIENT_KEY,
     response_type: "code",
-    scope: "user.info.basic,video.list",
+    scope: "user.info.basic",
     redirect_uri: TIKTOK_REDIRECT_URI,
     state: state
   });
@@ -266,5 +266,61 @@ app.get("/auth/tiktok/callback", async (req, res) => {
 });
 app.listen(PORT, () => {
   console.log(`RLFF DOWNLOAD running on port ${PORT}`);
+});
+// Récupérer les informations du compte TikTok connecté
+app.get("/api/tiktok/me", async (req, res) => {
+  try {
+    const cookies = (req.headers.cookie || "").split(";");
+
+    const sessionCookie = cookies
+      .map(cookie => cookie.trim())
+      .find(cookie => cookie.startsWith("rlff_session="));
+
+    const sessionId = sessionCookie
+      ? sessionCookie.substring("rlff_session=".length)
+      : "";
+
+    if (!sessionId || !tiktokSessions.has(sessionId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Veuillez d'abord connecter votre compte TikTok."
+      });
+    }
+
+    const session = tiktokSessions.get(sessionId);
+
+    const response = await fetch(
+      "https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + session.accessToken
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.error?.code !== "ok") {
+      console.error("Erreur profil TikTok :", data);
+      return res.status(400).json({
+        success: false,
+        message: "Impossible de récupérer le profil TikTok."
+      });
+    }
+
+    return res.json({
+      success: true,
+      profile: data.data.user
+    });
+
+  } catch (error) {
+    console.error("Erreur profil :", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Erreur pendant la récupération du profil."
+    });
+  }
 });
 
