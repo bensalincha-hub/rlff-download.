@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -30,7 +29,7 @@
     <h2>Téléchargez vos contenus</h2>
     <p>Collez le lien de votre contenu autorisé ci-dessous.</p>
 
-    <
+    
 <input
   id="videoLink"
   type="url"
@@ -209,5 +208,67 @@ downloadButton.hidden = true;
     SE CONNECTER AVEC TIKTOK
   </a>
 </div>
+  <!-- Profil TikTok connecté -->
+<div id="tiktokProfile" hidden style="
+  max-width:350px;
+  margin:25px auto;
+  padding:20px;
+  background:#171717;
+  color:white;
+  border-radius:15px;
+  text-align:center;
+  font-family:Arial,sans-serif;
+">
+  <img
+    id="tiktokAvatar"
+    src=""
+    alt="Photo de profil TikTok"
+    style="
+      width:85px;
+      height:85px;
+      border-radius:50%;
+      object-fit:cover;
+    "
+  >
+
+  <h3 id="tiktokName">Compte TikTok</h3>
+
+  <p style="color:#22c55e;">
+    ● Compte connecté
+  </p>
+</div>
+  <script>
+// Charger le profil TikTok connecté
+async function loadTikTokProfile() {
+  const profileBox = document.getElementById("tiktokProfile");
+
+  try {
+    const response = await fetch("/api/tiktok/me", {
+      credentials: "same-origin"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      profileBox.hidden = true;
+      return;
+    }
+
+    document.getElementById("tiktokAvatar").src =
+      data.profile.avatar_url;
+
+    document.getElementById("tiktokName").textContent =
+      data.profile.display_name;
+
+    profileBox.hidden = false;
+
+  } catch (error) {
+    console.error("Erreur de chargement du profil :", error);
+    profileBox.hidden = true;
+  }
+}
+
+loadTikTokProfile();
+</script>
 </body>
 </html>
