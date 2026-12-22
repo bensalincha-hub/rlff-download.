@@ -25,6 +25,36 @@
 
 
 <main>
+  <!-- Importer une vidéo originale -->
+<section style="max-width:500px;margin:30px auto;padding:20px;text-align:center;">
+  <h2>Télécharger une vidéo originale</h2>
+
+  <p>Sélectionnez une vidéo que vous possédez ou êtes autorisé à télécharger.</p>
+
+  <input
+    type="file"
+    id="originalVideo"
+    accept="video/*"
+  >
+
+  <video
+    id="originalPreview"
+    controls
+    hidden
+    style="width:100%;margin-top:20px;border-radius:12px;"
+  ></video>
+
+  <button
+    type="button"
+    id="originalDownloadButton"
+    hidden
+    style="margin-top:15px;padding:14px 22px;cursor:pointer;"
+  >
+    TÉLÉCHARGER MA VIDÉO
+  </button>
+
+  <p id="originalMessage"></p>
+</section>
   <div class="download-box">
     <h2>Téléchargez vos contenus</h2>
     <p>Collez le lien de votre contenu autorisé ci-dessous.</p>
@@ -172,7 +202,7 @@ downloadButton.hidden = true;
       player.appendChild(iframe);
 
       message.textContent = "Lien TikTok reconnu !";
-      downloadButton.hidden = false;
+      downloadButton.hidden = true;
 
     } catch (error) {
       message.textContent = error.message;
@@ -269,6 +299,68 @@ async function loadTikTokProfile() {
 }
 
 loadTikTokProfile();
+</script>
+  <script>
+// Télécharger une vidéo originale importée par l'utilisateur
+
+const videoInput = document.getElementById("originalVideo");
+const videoPreview = document.getElementById("originalPreview");
+const downloadButton = document.getElementById("originalDownloadButton");
+const originalMessage = document.getElementById("originalMessage");
+
+let originalVideoURL = null;
+let originalVideoFile = null;
+
+videoInput.addEventListener("change", () => {
+  const file = videoInput.files[0];
+
+  downloadButton.hidden = true;
+  videoPreview.hidden = true;
+  originalVideoFile = null;
+
+  if (originalVideoURL) {
+    URL.revokeObjectURL(originalVideoURL);
+    originalVideoURL = null;
+  }
+
+  if (!file) {
+    originalMessage.textContent = "";
+    return;
+  }
+
+  if (!file.type.startsWith("video/")) {
+    originalMessage.textContent = "Veuillez sélectionner une vidéo.";
+    return;
+  }
+
+  originalVideoFile = file;
+  originalVideoURL = URL.createObjectURL(file);
+
+  videoPreview.src = originalVideoURL;
+  videoPreview.hidden = false;
+  downloadButton.hidden = false;
+
+  originalMessage.textContent =
+    "Vidéo prête : " + file.name;
+});
+
+downloadButton.addEventListener("click", () => {
+  if (!originalVideoFile || !originalVideoURL) {
+    originalMessage.textContent = "Aucune vidéo sélectionnée.";
+    return;
+  }
+
+  const link = document.createElement("a");
+
+  link.href = originalVideoURL;
+  link.download = originalVideoFile.name;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  originalMessage.textContent = "Téléchargement lancé !";
+});
 </script>
 </body>
 </html>
