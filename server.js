@@ -369,10 +369,7 @@ app.get("/api/tiktok/me", async (req, res) => {
         message: "Veuillez d'abord connecter votre compte TikTok."
       });
     }
-    // Démarrage du serveur après le chargement de toutes les routes
-app.listen(PORT, () => {
-  console.log(`RLFF DOWNLOAD running on port ${PORT}`);
-});
+    
 
     const session = tiktokSessions.get(sessionId);
 
@@ -411,3 +408,7 @@ app.listen(PORT, () => {
   }
 });
 
+// Démarrer le serveur après le chargement de toutes les routes
+app.listen(PORT, () => {
+  console.log(`RLFF DOWNLOAD running on port ${PORT}`);
+});
