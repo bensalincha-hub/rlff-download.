@@ -274,10 +274,12 @@ app.get("/download", async (req, res) => {
 
   } catch (error) {
 
-  console.error(
-    "ERREUR TÉLÉCHARGEMENT :",
-    error.stderr || error.message || error
-  );
+  console.error("ERREUR COMPLÈTE YT-DLP :", {
+  message: error.message,
+  code: error.code,
+  stderr: error.stderr,
+  stdout: error.stdout
+});
 
   if (tempDir) {
     await fs.promises.rm(tempDir, {
