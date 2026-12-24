@@ -164,7 +164,7 @@ function changeLanguage(lang) {
 
 
 <script>
-async function checkLink() {
+window.checkLink = async function() {
   const input = document.getElementById("videoLink");
   const message = document.getElementById("message");
   const preview = document.getElementById("videoPreview");
@@ -287,7 +287,7 @@ async function checkLink() {
   };
 
   message.style.color = "#a855f7";
-}
+};
 </script>
 
 
