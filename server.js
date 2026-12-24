@@ -273,26 +273,27 @@ app.get("/download", async (req, res) => {
     );
 
   } catch (error) {
-    console.error(
-      "Erreur téléchargement TikTok :",
-      error.message
-    );
 
-    if (tempDir) {
-      await fs.promises.rm(tempDir, {
-        recursive: true,
-        force: true
-      }).catch(() => {});
-    }
+  console.error(
+    "ERREUR TÉLÉCHARGEMENT :",
+    error.stderr || error.message || error
+  );
 
-    if (!res.headersSent) {
-      res.status(400).json({
-        success: false,
-        message:"Impossible de récupérer cette vidéo. Vérifie le lien ou réessaie."    });
-    }
+  if (tempDir) {
+    await fs.promises.rm(tempDir, {
+      recursive: true,
+      force: true
+    }).catch(() => {});
   }
-});
 
+  if (!res.headersSent) {
+    res.status(400).json({
+      success: false,
+      message: "Impossible de récupérer cette vidéo. Vérifie le lien ou réessaie."
+    });
+  }
+}
+});
 // Démarrer la connexion TikTok
 app.get("/auth/tiktok", (req, res) => {
   if (!TIKTOK_CLIENT_KEY) {
