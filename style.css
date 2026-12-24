@@ -1,153 +1,639 @@
 
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --bg: #080510;
+  --panel: #100b1d;
+  --purple: #a020ff;
+  --purple-light: #d34cff;
+  --blue: #19baff;
+  --white: #ffffff;
+  --muted: #c9bfd8;
+}
+
 body {
   min-height: 100vh;
-  background: #080812;
-  color: white;
+  background:
+    radial-gradient(ellipse at 50% 25%, #25103f 0%, transparent 48%),
+    linear-gradient(145deg, #080510, #0b0614 60%, #10051b);
+  color: var(--white);
   font-family: Arial, sans-serif;
   text-align: center;
-  padding: 40px 18px;
+  overflow-x: hidden;
 }
 
-header {
-  margin-top: 65px;
-  margin-bottom: 55px;
+.topbar {
+  min-height: 92px;
+  padding: 15px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--purple);
+  background: rgba(5, 3, 10, .96);
 }
 
-h1 {
-  color: #a855f7;
-  font-size: 30px;
-  letter-spacing: 2px;
-  text-shadow: 0 0 18px #9333ea;
+.brand,
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  font-size: 27px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: .95;
+  letter-spacing: -1px;
+  text-align: left;
 }
 
-header p {
-  color: #c4b5fd;
-  margin-top: 15px;
-  font-size: 17px;
-}
-
-.download-box {
-  max-width: 480px;
-  margin: auto;
-  padding: 28px 18px;
-  background: #121225;
-  border: 1px solid #7133a8;
-  border-radius: 18px;
-  box-shadow: 0 0 25px #6b21a833;
-}
-
-.download-box h2 {
+.brand span,
+.footer-brand span {
   color: white;
-  font-size: 22px;
+}
+
+.brand strong,
+.footer-brand strong {
+  color: var(--purple-light);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.main-nav a {
+  color: white;
+  text-decoration: none;
+  padding: 12px 16px;
+  border-radius: 25px;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.main-nav a:hover,
+.main-nav a.active {
+  border: 1px solid var(--purple);
+  background: #4c168055;
+  box-shadow: 0 0 15px #9d20ff66;
+}
+
+.motto {
+  border-left: 2px solid var(--purple);
+  padding-left: 20px;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.motto strong {
+  display: block;
+}
+
+.hero {
+  padding: 48px 18px 28px;
+  position: relative;
+  background:
+    linear-gradient(135deg, transparent 15%, #6b13c51a 15.2%, transparent 25%),
+    linear-gradient(315deg, transparent 15%, #6b13c51a 15.2%, transparent 25%);
+}
+
+.crown {
+  font-size: 55px;
+  color: #ffc83d;
+  text-shadow: 0 0 20px #ffc83d88;
+  line-height: 1.1;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 76px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -2px;
+  text-shadow: 0 0 20px #ffffff22;
+}
+
+.hero h1 span {
+  color: var(--purple-light);
+  text-shadow: 0 0 22px #a020ff88;
+}
+
+.hero h2 {
+  font-size: clamp(21px, 3vw, 34px);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.hero-line {
+  width: min(650px, 75%);
+  height: 3px;
+  margin: 16px auto;
+  background: linear-gradient(90deg, transparent, var(--purple-light), transparent);
+  box-shadow: 0 0 12px var(--purple);
+}
+
+.hero-description {
+  max-width: 720px;
+  margin: auto;
+  color: #eee7f7;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.hero-description strong {
+  color: var(--purple-light);
+}
+
+.hero-description .blue {
+  color: var(--blue);
+}
+
+.download-options {
+  max-width: 1180px;
+  margin: 12px auto 25px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.option-card {
+  min-width: 0;
+  padding: 24px 18px;
+  border: 2px solid var(--purple);
+  border-radius: 24px;
+  background: linear-gradient(145deg, #171024, #090611);
+  box-shadow: 0 0 15px #9d20ff44;
+}
+
+.option-icon {
+  font-size: 55px;
+  height: 70px;
+  line-height: 65px;
+  font-weight: bold;
+}
+
+.video-icon {
+  color: var(--purple-light);
+}
+
+.photo-icon {
+  color: white;
+}
+
+.link-icon {
+  color: var(--blue);
+}
+
+.option-card h3 {
+  font-size: 21px;
+  line-height: 1.25;
+  margin: 5px 0 12px;
+}
+
+.option-card h3 span {
+  color: var(--purple-light);
+}
+
+.option-card > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
   margin-bottom: 14px;
 }
 
-.download-box p {
-  color: #c4b5fd;
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 22px;
+.option-card input[type="file"] {
+  display: none;
 }
 
-input {
-  width: 100%;
-  padding: 15px;
-  border-radius: 10px;
-  border: 1px solid #7540a8;
-  background: #080812;
+.file-label {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 11px 15px;
   color: white;
-  font-size: 15px;
+  background: #40116c;
+  border: 1px solid var(--purple);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.option-card input[type="url"] {
+  width: 100%;
+  padding: 14px;
+  color: white;
+  background: #080510;
+  border: 1px solid #7540a8;
+  border-radius: 10px;
+  font-size: 14px;
   outline: none;
 }
 
-input::placeholder {
-  color: #9991ad;
+.option-card input::placeholder {
+  color: #a99bb9;
+}
+
+.option-card input:focus {
+  border-color: var(--purple-light);
+  box-shadow: 0 0 10px #a020ff55;
 }
 
 button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.option-card button {
   width: 100%;
-  margin-top: 15px;
-  padding: 15px;
-  border: none;
-  border-radius: 10px;
-  background: #9333ea;
+  margin-top: 12px;
+  padding: 13px 10px;
+  border: 1px solid var(--purple-light);
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7814d9, #ae18f5);
   color: white;
-  font-size: 15px;
   font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.language-menu {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 30px;
-}
-
-.language-menu button {
-  width: auto;
-  margin-top: 0;
-  padding: 9px 14px;
   font-size: 13px;
-  border-radius: 8px;
+  transition: .2s;
+}
+
+.option-card button:hover,
+.file-label:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 15px #a020ff77;
+}
+
+.option-card button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.link-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#continueButton {
+  min-height: 53px;
+  margin-top: 15px;
+  border-radius: 30px;
+  font-size: 18px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 16px #a020ff77;
+}
+
+.status-message {
+  margin-top: 10px;
+  color: #d8b4fe;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#originalPreview,
+#photoPreview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #05030a;
+}
+
+.language-selector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: calc(100% - 30px);
+  margin: 20px auto;
+  padding: 5px;
+  border: 1px solid var(--purple);
+  border-radius: 40px;
+  background: #090510;
+}
+
+.language-selector button {
+  padding: 11px 17px;
+  border: none;
+  border-radius: 30px;
+  background: transparent;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.language-selector button.language-active {
+  background: #4d147b;
+  box-shadow: 0 0 12px #a020ff88;
+}
+
+.tiktok-login {
+  margin: 25px auto 30px;
+  padding: 0 15px;
+}
+
+.tiktok-login a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  max-width: 100%;
+  padding: 15px 30px;
+  border: 2px solid #d52bff;
+  border-radius: 40px;
+  background: #050308;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 0 12px #a020ff33;
+}
+
+.tiktok-login a:hover {
+  background: #190b25;
+}
+
+.tiktok-icon {
+  font-size: 27px;
+}
+
+.features {
+  max-width: 1200px;
+  margin: 25px auto 35px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  border: 1px solid #7133a8;
+  border-radius: 18px;
+  background: #100a1b;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+  border-right: 1px solid #a78bfa66;
+  padding: 5px;
+}
+
+.feature:last-child {
+  border-right: none;
+}
+
+.feature > span {
+  color: var(--blue);
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.feature strong,
+.feature small {
+  display: block;
+}
+
+.feature strong {
+  font-size: 13px;
+}
+
+.feature small {
+  color: #b8accb;
+  font-size: 11px;
+  margin-top: 5px;
 }
 
 .video-preview {
   width: 100%;
-  max-width: 480px;
-  margin: 25px auto;
-  padding: 20px;
-  background: #121225;
-  border: 1px solid #9333ea;
-  border-radius: 16px;
-  box-shadow: 0 0 22px #9333ea33;
+  margin: 18px auto;
+  padding: 15px;
+  border: 1px solid var(--purple);
+  border-radius: 14px;
+  background: #090510;
   text-align: left;
 }
 
 .video-preview h3 {
-  color: #c084fc;
   text-align: center;
-  margin-bottom: 18px;
-  font-size: 19px;
+  margin-bottom: 15px;
+  color: var(--purple-light);
 }
 
-.preview-placeholder {
-  width: 100%;
-  min-height: 160px;
-  background: #080812;
-  border: 1px dashed #9333ea;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-}
-
-.preview-placeholder span {
-  color: #c084fc;
-  font-size: 42px;
-}
-
-.preview-placeholder p {
-  color: #aaa0c2;
-  font-size: 14px;
+#tiktokPlayer iframe {
+  display: block;
+  max-width: 100%;
+  border: none;
+  border-radius: 10px;
 }
 
 .video-info {
-  margin-top: 18px;
+  margin-top: 15px;
 }
 
 .video-info p {
-  color: #c4b5fd;
-  font-size: 14px;
-  padding: 9px 0;
-  border-bottom: 1px solid #ffffff12;
+  padding: 8px 0;
+  color: #d6c8e9;
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff16;
+}
+
+.tiktok-profile {
+  max-width: 350px;
+  margin: 25px auto;
+  padding: 20px;
+  background: #171020;
+  border: 1px solid var(--purple);
+  border-radius: 15px;
+}
+
+.tiktok-profile img {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tiktok-profile p {
+  color: #4ade80;
+  margin-top: 10px;
+}
+
+.footer {
+  min-height: 110px;
+  padding: 22px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 2px solid var(--purple);
+  background: #050309;
+}
+
+.footer-brand {
+  font-size: 24px;
+}
+
+.copyright {
+  color: #ded5e9;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.copyright strong {
+  display: block;
+  color: var(--purple-light);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.footer-links a {
+  color: white;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--purple-light);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 850px) {
+  .topbar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .motto {
+    font-size: 11px;
+  }
+
+  .download-options {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+
+  .features {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .feature:nth-child(2) {
+    border-right: none;
+  }
+
+  .footer {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-brand {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 18px 10px;
+  }
+
+  .brand {
+    font-size: 25px;
+  }
+
+  .main-nav {
+    gap: 5px;
+  }
+
+  .main-nav a {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .motto {
+    border-left: none;
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .hero {
+    padding-top: 35px;
+  }
+
+  .hero h1 {
+    font-size: 37px;
+    letter-spacing: -1px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .download-options {
+    padding: 0 14px;
+    gap: 14px;
+  }
+
+  .option-card {
+    padding: 22px 16px;
+  }
+
+  .language-selector {
+    flex-wrap: wrap;
+  }
+
+  .language-selector button {
+    padding: 10px 11px;
+    font-size: 12px;
+  }
+
+  .tiktok-login a {
+    padding: 13px 18px;
+    font-size: 13px;
+  }
+
+  .features {
+    margin: 20px 12px;
+    padding: 12px 8px;
+    gap: 10px;
+  }
+
+  .feature {
+    gap: 7px;
+  }
+
+  .feature > span {
+    font-size: 23px;
+  }
+
+  .feature strong {
+    font-size: 11px;
+  }
+
+  .feature small {
+    font-size: 10px;
+  }
+
+  .footer-links {
+    justify-content: center;
+  }
 }
