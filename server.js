@@ -73,6 +73,7 @@ function isPublicIP(ip) {
   return false;
 }
 
+
 async function validateTikTokURL(url) {
   if (url.protocol !== "https:" || !isTikTokHost(url.hostname)) {
     throw new Error("Adresse TikTok non autorisée");
@@ -84,6 +85,35 @@ async function validateTikTokURL(url) {
   });
 
   if (!addresses.length || addresses.some(a => !isPublicIP(a.address))) {
+    throw new Error("Adresse réseau non autorisée");
+  }
+}
+
+function isInstagramHost(host) {
+  return (
+    host === "instagram.com" ||
+    host.endsWith(".instagram.com") ||
+    host === "instagr.am"
+  );
+}
+
+async function validateInstagramURL(url) {
+  if (
+    url.protocol !== "https:" ||
+    !isInstagramHost(url.hostname)
+  ) {
+    throw new Error("Adresse Instagram non autorisée");
+  }
+
+  const addresses = await dns.lookup(url.hostname, {
+    all: true,
+    verbatim: true
+  });
+
+  if (
+    !addresses.length ||
+    addresses.some(a => !isPublicIP(a.address))
+  ) {
     throw new Error("Adresse réseau non autorisée");
   }
 }
@@ -143,6 +173,8 @@ app.get("/resolve", async (req, res) => {
 });
 
 
+
+
 // Télécharger une vidéo TikTok publique autorisée
 app.get("/download", async (req, res) => {
   let tempDir;
@@ -159,8 +191,14 @@ app.get("/download", async (req, res) => {
 
     const videoUrl = new URL(input);
 
-    await validateTikTokURL(videoUrl);
-
+    
+    if (isTikTokHost(videoUrl.hostname)) {
+      await validateTikTokURL(videoUrl);
+    } else if (isInstagramHost(videoUrl.hostname)) {
+      await validateInstagramURL(videoUrl);
+    } else {
+      throw new Error("Plateforme non autorisée");
+    }
     tempDir = await fs.promises.mkdtemp(
       path.join(os.tmpdir(), "rlff-")
     );
@@ -218,7 +256,7 @@ app.get("/download", async (req, res) => {
 
     res.download(
       filePath,
-      "rlff-tiktok-video.mp4",
+      "rlff-download-video.mp4",
       async (error) => {
         await fs.promises.rm(tempDir, {
           recursive: true,
@@ -250,8 +288,7 @@ app.get("/download", async (req, res) => {
     if (!res.headersSent) {
       res.status(400).json({
         success: false,
-        message: "Impossible de récupérer cette vidéo TikTok."
-      });
+        message:"Impossible de récupérer cette vidéo. Vérifie le lien ou réessaie."    });
     }
   }
 });
