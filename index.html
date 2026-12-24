@@ -4,164 +4,281 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="RLFF Download - Téléchargez vos contenus autorisés facilement.">
-  <title>RLFF DOWNLOAD</title>
+  <meta name="description" content="RLFF DOWNLOAD : téléchargez vos vidéos et photos autorisées simplement.">
+  <meta name="theme-color" content="#080510">
+  <title>RLFF DOWNLOAD — Le téléchargement simplifié</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+<header class="topbar">
+  <a class="brand" href="/" aria-label="RLFF DOWNLOAD - Accueil">
+    <span>RLFF</span>
+    <strong>DOWNLOAD</strong>
+  </a>
 
-
-<header>
-  <nav class="language-menu">
-    <button onclick="changeLanguage('fr')">FR</button>
-    <button onclick="changeLanguage('en')">EN</button>
-    <button onclick="changeLanguage('es')">ES</button>
+  <nav class="main-nav">
+    <a class="active" href="/">⌂ Accueil</a>
+    <a href="/terms">▤ Conditions</a>
+    <a href="/privacy">♢ Confidentialité</a>
   </nav>
 
-  <h1>RLFF DOWNLOAD</h1>
-  <p id="subtitle">Le téléchargement simplifié.</p>
+  <div class="motto">
+    Respect, Loyauté, Fierté, Frère
+    <strong>— RLFF 👑</strong>
+  </div>
 </header>
 
-
 <main>
-  <!-- Importer une vidéo originale -->
-<section style="max-width:500px;margin:30px auto;padding:20px;text-align:center;">
-  <h2>Télécharger une vidéo originale</h2>
 
-  <p>Sélectionnez une vidéo que vous possédez ou êtes autorisé à télécharger.</p>
+  <section class="hero">
+    <div class="crown">♛</div>
 
-  <input
-    type="file"
-    id="originalVideo"
-    accept="video/*"
-  >
+    <h1>RLFF <span>DOWNLOAD</span></h1>
 
-  <video
-    id="originalPreview"
-    controls
-    hidden
-    style="width:100%;margin-top:20px;border-radius:12px;"
-  ></video>
+    <h2 id="subtitle">Le téléchargement simplifié.</h2>
 
-  <button
-    type="button"
-    id="originalDownloadButton"
-    hidden
-    style="margin-top:15px;padding:14px 22px;cursor:pointer;"
-  >
-    TÉLÉCHARGER MA VIDÉO
-  </button>
+    <div class="hero-line"></div>
 
-  <p id="originalMessage"></p>
-</section>
-  
-<!-- Importer une photo originale -->
-<section style="max-width:500px;margin:30px auto;padding:20px;text-align:center;">
-  <h2>Télécharger une photo originale</h2>
-  <p>Sélectionnez une photo enregistrée sur votre appareil.</p>
+    <p class="hero-description" id="heroDescription">
+      Téléchargez vos vidéos et photos préférées en toute
+      <strong>simplicité</strong>, <strong>rapidement</strong>
+      et en toute <strong class="blue">sécurité</strong>.
+    </p>
+  </section>
 
-  <input type="file" id="originalPhoto" accept="image/*">
+  <section class="download-options">
 
-  <img id="photoPreview" hidden alt="Aperçu de la photo"
-       style="width:100%;margin-top:20px;border-radius:12px;">
+    <article class="option-card">
+      <div class="option-icon video-icon">▶</div>
+      <h3 id="videoTitle">Télécharger une<br><span>vidéo originale</span></h3>
+      <p id="videoDescription">
+        Sélectionnez une vidéo que vous possédez ou êtes autorisé à télécharger.
+      </p>
 
-  <button type="button" id="photoDownloadButton" hidden
-          style="margin-top:15px;padding:14px 22px;cursor:pointer;">
-    TÉLÉCHARGER MA PHOTO
-  </button>
+      <label class="file-label" for="originalVideo" id="videoChoose">
+        CHOISIR UNE VIDÉO
+      </label>
 
-  <p id="photoMessage"></p>
-</section>
+      <input type="file" id="originalVideo" accept="video/*">
 
-  <div class="download-box">
-    <h2>Téléchargez vos contenus</h2>
-    <p>Collez le lien de votre contenu autorisé ci-dessous.</p>
+      <video id="originalPreview" controls hidden></video>
 
-    
-<input
-  id="videoLink"
-  type="url"
-  placeholder="Collez votre lien ici..."
->
+      <button type="button" id="originalDownloadButton" hidden>
+        TÉLÉCHARGER MA VIDÉO
+      </button>
 
-<button type="button" onclick="
-  try {
-    checkLink().catch(error => alert('ERREUR : ' + error.message));
-  } catch(error) {
-    alert('ERREUR : ' + error.message);
-  }
-">
-  CONTINUER
-</button>
-    
-<p id="message"></p>
+      <p id="originalMessage" class="status-message"></p>
+    </article>
 
+    <article class="option-card">
+      <div class="option-icon photo-icon">▧</div>
+      <h3 id="photoTitle">Télécharger une<br><span>photo originale</span></h3>
+      <p id="photoDescription">
+        Sélectionnez une photo enregistrée sur votre appareil.
+      </p>
 
-<div id="videoPreview" class="video-preview" hidden>
+      <label class="file-label" for="originalPhoto" id="photoChoose">
+        CHOISIR UNE PHOTO
+      </label>
 
-  <h3>Aperçu du contenu</h3>
+      <input type="file" id="originalPhoto" accept="image/*">
 
-<div id="tiktokPlayer"></div>
+      <img id="photoPreview" hidden alt="Aperçu de la photo">
 
-  <div class="video-info">
-    <p id="platformName">Plateforme : —</p>
-    <p id="creatorName">Créateur : Informations indisponibles</p>
-    <p id="videoStatus">Statut : En attente de vérification</p> 
-    <button id="downloadButton" hidden>
-  TÉLÉCHARGER LA VIDÉO
-</button>
+      <button type="button" id="photoDownloadButton" hidden>
+        TÉLÉCHARGER MA PHOTO
+      </button>
+
+      <p id="photoMessage" class="status-message"></p>
+    </article>
+
+    <article class="option-card link-card">
+      <div class="option-icon link-icon">↗</div>
+      <h3 id="linkTitle">Téléchargez vos<br><span>contenus</span></h3>
+      <p id="linkDescription">
+        Collez le lien de votre contenu autorisé ci-dessous.
+      </p>
+
+      <input
+        id="videoLink"
+        type="url"
+        placeholder="Collez votre lien ici..."
+        autocomplete="url"
+      >
+
+      <button type="button" id="continueButton" onclick="checkLink()">
+        ⚡ <span id="continueText">CONTINUER</span> ›
+      </button>
+
+      <p id="message" class="status-message" aria-live="polite"></p>
+
+      <div id="videoPreview" class="video-preview" hidden>
+        <h3 id="previewTitle">Aperçu du contenu</h3>
+
+        <div id="tiktokPlayer"></div>
+
+        <div class="video-info">
+          <p id="platformName">Plateforme : —</p>
+          <p id="creatorName">Créateur : Informations indisponibles</p>
+          <p id="videoStatus">Statut : En attente de vérification</p>
+
+          <button id="downloadButton" type="button" hidden>
+            TÉLÉCHARGER LA VIDÉO
+          </button>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <nav class="language-selector" aria-label="Choisir la langue">
+    <button type="button" class="language-active" data-lang="fr" onclick="changeLanguage('fr')">🇫🇷 Français</button>
+    <button type="button" data-lang="en" onclick="changeLanguage('en')">🇬🇧 English</button>
+    <button type="button" data-lang="es" onclick="changeLanguage('es')">🇪🇸 Español</button>
+  </nav>
+
+  <div class="tiktok-login">
+    <a href="/auth/tiktok">
+      <span class="tiktok-icon">♪</span>
+      <span id="tiktokLoginText">SE CONNECTER AVEC TIKTOK</span>
+    </a>
   </div>
 
-</div>
+  <section class="features">
+    <div class="feature">
+      <span>♢</span>
+      <div><strong id="feature1Title">Téléchargement autorisé</strong><small id="feature1Text">Respectez les droits des créateurs</small></div>
+    </div>
 
-  <p id="platformName"></p>
-</div>
+    <div class="feature">
+      <span>ϟ</span>
+      <div><strong id="feature2Title">Téléchargement rapide</strong><small id="feature2Text">Simple et pratique</small></div>
+    </div>
 
-  </div>
+    <div class="feature">
+      <span>♛</span>
+      <div><strong id="feature3Title">Gratuit</strong><small id="feature3Text">Aucune inscription requise</small></div>
+    </div>
+
+    <div class="feature">
+      <span>👍</span>
+      <div><strong id="feature4Title">Facile à utiliser</strong><small id="feature4Text">En quelques clics</small></div>
+    </div>
+  </section>
+
+  <section id="tiktokProfile" hidden class="tiktok-profile">
+    <img id="tiktokAvatar" src="" alt="Photo de profil TikTok">
+    <h3 id="tiktokName">Compte TikTok</h3>
+    <p>● Compte connecté</p>
+  </section>
+
 </main>
 
+<footer class="footer">
+  <a class="footer-brand" href="/">
+    <span>RLFF</span>
+    <strong>DOWNLOAD</strong>
+  </a>
+
+  <div class="copyright">
+    © 2026 RLFF DOWNLOAD. Tous droits réservés.
+    <strong>Respect, Loyauté, Fierté, Frère — RLFF.</strong>
+  </div>
+
+  <div class="footer-links">
+    <a href="/terms" id="termsLink">Conditions d'utilisation</a>
+    <a href="/privacy" id="privacyLink">Politique de confidentialité</a>
+  </div>
+</footer>
 
 <script>
-function changeLanguage(lang) {
-  const translations = {
-    fr: {
-      subtitle: "Le téléchargement simplifié.",
-      title: "Téléchargez vos contenus",
-      description: "Collez le lien de votre contenu autorisé ci-dessous.",
-      placeholder: "Collez votre lien ici...",
-      button: "CONTINUER"
-    },
-    en: {
-      subtitle: "Downloading made simple.",
-      title: "Download your content",
-      description: "Paste the link to content you are authorized to download.",
-      placeholder: "Paste your link here...",
-      button: "CONTINUE"
-    },
-    es: {
-      subtitle: "Descargar nunca fue tan fácil.",
-      title: "Descarga tu contenido",
-      description: "Pega el enlace del contenido que tienes permiso para descargar.",
-      placeholder: "Pega tu enlace aquí...",
-      button: "CONTINUAR"
-    }
-  };
+const translations = {
+  fr: {
+    subtitle: "Le téléchargement simplifié.",
+    hero: "Téléchargez vos vidéos et photos préférées en toute simplicité, rapidement et en toute sécurité.",
+    videoTitle: "Télécharger une<br><span>vidéo originale</span>",
+    videoDescription: "Sélectionnez une vidéo que vous possédez ou êtes autorisé à télécharger.",
+    videoChoose: "CHOISIR UNE VIDÉO",
+    photoTitle: "Télécharger une<br><span>photo originale</span>",
+    photoDescription: "Sélectionnez une photo enregistrée sur votre appareil.",
+    photoChoose: "CHOISIR UNE PHOTO",
+    linkTitle: "Téléchargez vos<br><span>contenus</span>",
+    linkDescription: "Collez le lien de votre contenu autorisé ci-dessous.",
+    placeholder: "Collez votre lien ici...",
+    continue: "CONTINUER",
+    login: "SE CONNECTER AVEC TIKTOK",
+    preview: "Aperçu du contenu",
+    terms: "Conditions d'utilisation",
+    privacy: "Politique de confidentialité"
+  },
+  en: {
+    subtitle: "Downloading made simple.",
+    hero: "Download your favorite videos and photos simply, quickly and securely.",
+    videoTitle: "Download an<br><span>original video</span>",
+    videoDescription: "Select a video you own or are authorized to download.",
+    videoChoose: "CHOOSE A VIDEO",
+    photoTitle: "Download an<br><span>original photo</span>",
+    photoDescription: "Select a photo saved on your device.",
+    photoChoose: "CHOOSE A PHOTO",
+    linkTitle: "Download your<br><span>content</span>",
+    linkDescription: "Paste the link to content you are authorized to download.",
+    placeholder: "Paste your link here...",
+    continue: "CONTINUE",
+    login: "LOG IN WITH TIKTOK",
+    preview: "Content preview",
+    terms: "Terms of use",
+    privacy: "Privacy policy"
+  },
+  es: {
+    subtitle: "Descargar nunca fue tan fácil.",
+    hero: "Descarga tus vídeos y fotos favoritos de forma sencilla, rápida y segura.",
+    videoTitle: "Descargar un<br><span>vídeo original</span>",
+    videoDescription: "Selecciona un vídeo que poseas o tengas autorización para descargar.",
+    videoChoose: "ELEGIR UN VÍDEO",
+    photoTitle: "Descargar una<br><span>foto original</span>",
+    photoDescription: "Selecciona una foto guardada en tu dispositivo.",
+    photoChoose: "ELEGIR UNA FOTO",
+    linkTitle: "Descarga tu<br><span>contenido</span>",
+    linkDescription: "Pega el enlace del contenido que tienes permiso para descargar.",
+    placeholder: "Pega tu enlace aquí...",
+    continue: "CONTINUAR",
+    login: "INICIAR SESIÓN CON TIKTOK",
+    preview: "Vista previa del contenido",
+    terms: "Condiciones de uso",
+    privacy: "Política de privacidad"
+  }
+};
 
+function changeLanguage(lang) {
   const t = translations[lang];
+  if (!t) return;
+
+  document.documentElement.lang = lang;
 
   document.getElementById("subtitle").textContent = t.subtitle;
-  document.querySelector(".download-box h2").textContent = t.title;
-  document.querySelector(".download-box p").textContent = t.description;
-  document.querySelector("input").placeholder = t.placeholder;
-  document.querySelector("button[type='button']").textContent = t.button;
+  document.getElementById("heroDescription").textContent = t.hero;
+  document.getElementById("videoTitle").innerHTML = t.videoTitle;
+  document.getElementById("videoDescription").textContent = t.videoDescription;
+  document.getElementById("videoChoose").textContent = t.videoChoose;
+  document.getElementById("photoTitle").innerHTML = t.photoTitle;
+  document.getElementById("photoDescription").textContent = t.photoDescription;
+  document.getElementById("photoChoose").textContent = t.photoChoose;
+  document.getElementById("linkTitle").innerHTML = t.linkTitle;
+  document.getElementById("linkDescription").textContent = t.linkDescription;
+  document.getElementById("videoLink").placeholder = t.placeholder;
+  document.getElementById("continueText").textContent = t.continue;
+  document.getElementById("tiktokLoginText").textContent = t.login;
+  document.getElementById("previewTitle").textContent = t.preview;
+  document.getElementById("termsLink").textContent = t.terms;
+  document.getElementById("privacyLink").textContent = t.privacy;
+
+  document.querySelectorAll(".language-selector button").forEach(button => {
+    button.classList.toggle("language-active", button.dataset.lang === lang);
+  });
 }
-</script>
 
-
-
-
-<script>
 window.checkLink = async function() {
   const input = document.getElementById("videoLink");
   const message = document.getElementById("message");
@@ -169,6 +286,7 @@ window.checkLink = async function() {
   const platform = document.getElementById("platformName");
   const player = document.getElementById("tiktokPlayer");
   const downloadButton = document.getElementById("downloadButton");
+  const continueButton = document.getElementById("continueButton");
 
   const link = input.value.trim();
 
@@ -190,155 +308,77 @@ window.checkLink = async function() {
 
   const host = url.hostname.toLowerCase();
 
-  const isTikTok =
-    host === "tiktok.com" ||
-    host.endsWith(".tiktok.com");
-
+  const isTikTok = host === "tiktok.com" || host.endsWith(".tiktok.com");
   const isInstagram =
     host === "instagram.com" ||
     host.endsWith(".instagram.com") ||
     host === "instagr.am";
 
-  if (
-    url.protocol !== "https:" ||
-    (!isTikTok && !isInstagram)
-  ) {
+  if (url.protocol !== "https:" || (!isTikTok && !isInstagram)) {
     message.textContent = "Lien non reconnu.";
     return;
   }
 
   if (isInstagram && !/^\/(reel|p|tv)\//.test(url.pathname)) {
-    message.textContent =
-      "Lien Instagram non valide. Utilise un Reel ou une publication.";
+    message.textContent = "Lien Instagram non valide. Utilise un Reel ou une publication.";
     return;
   }
 
   preview.hidden = false;
+  continueButton.disabled = true;
 
-  // PLATEFORME TIKTOK
-  if (isTikTok) {
-    message.textContent = "Vérification du lien TikTok...";
-    platform.textContent = "Plateforme : TikTok";
+  try {
+    if (isTikTok) {
+      message.textContent = "Vérification du lien TikTok...";
+      platform.textContent = "Plateforme : TikTok";
 
-    try {
-      const response = await fetch(
-        `/resolve?url=${encodeURIComponent(link)}`
-      );
-
+      const response = await fetch(`/resolve?url=${encodeURIComponent(link)}`);
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(
-          data.error || "Impossible de reconnaître ce lien."
-        );
+        throw new Error(data.error || "Impossible de reconnaître ce lien.");
       }
 
       const iframe = document.createElement("iframe");
-
-      iframe.src =
-        "https://www.tiktok.com/player/v1/" + data.videoId;
-
+      iframe.src = "https://www.tiktok.com/player/v1/" + data.videoId;
       iframe.width = "100%";
-      iframe.height = "580";
+      iframe.height = "480";
       iframe.allow = "fullscreen";
       iframe.loading = "lazy";
       iframe.title = "Aperçu TikTok";
 
       player.appendChild(iframe);
-
       message.textContent = "Lien TikTok reconnu !";
       downloadButton.hidden = false;
 
-    } catch (error) {
-      message.textContent = error.message;
-      player.innerHTML = "";
-      return;
+    } else {
+      platform.textContent = "Plateforme : Instagram";
+      message.textContent = "Lien Instagram reconnu ! Tu peux lancer le téléchargement.";
+      downloadButton.hidden = false;
     }
+
+    downloadButton.onclick = () => {
+      downloadButton.disabled = true;
+      downloadButton.textContent = "TÉLÉCHARGEMENT EN COURS...";
+      window.location.href = "/download?url=" + encodeURIComponent(link);
+
+      setTimeout(() => {
+        downloadButton.disabled = false;
+        downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
+      }, 5000);
+    };
+
+  } catch (error) {
+    message.textContent = error.message;
+    player.innerHTML = "";
+    preview.hidden = true;
+
+  } finally {
+    continueButton.disabled = false;
   }
-
-  // PLATEFORME INSTAGRAM
-  else {
-    platform.textContent = "Plateforme : Instagram";
-
-    message.textContent =
-      "Lien Instagram reconnu ! Tu peux lancer le téléchargement.";
-
-    downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
-    downloadButton.hidden = false;
-  }
-
-  // TÉLÉCHARGEMENT POUR LES DEUX PLATEFORMES
-  downloadButton.onclick = () => {
-    const downloadUrl =
-      "/download?url=" + encodeURIComponent(link);
-
-    downloadButton.disabled = true;
-    downloadButton.textContent =
-      "TÉLÉCHARGEMENT EN COURS...";
-
-    window.location.href = downloadUrl;
-
-    setTimeout(() => {
-      downloadButton.disabled = false;
-      downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
-    }, 5000);
-  };
-
-  message.style.color = "#a855f7";
 };
-</script>
 
-
-</script>
-<!-- Bouton de connexion TikTok -->
-<div style="text-align:center; margin:30px auto;">
-  <a
-    href="/auth/tiktok"
-    style="
-      display:inline-block;
-      background:#000000;
-      color:#ffffff;
-      padding:15px 25px;
-      border-radius:10px;
-      text-decoration:none;
-      font-weight:bold;
-      font-size:16px;
-    "
-  >
-    SE CONNECTER AVEC TIKTOK
-  </a>
-</div>
-  <!-- Profil TikTok connecté -->
-<div id="tiktokProfile" hidden style="
-  max-width:350px;
-  margin:25px auto;
-  padding:20px;
-  background:#171717;
-  color:white;
-  border-radius:15px;
-  text-align:center;
-  font-family:Arial,sans-serif;
-">
-  <img
-    id="tiktokAvatar"
-    src=""
-    alt="Photo de profil TikTok"
-    style="
-      width:85px;
-      height:85px;
-      border-radius:50%;
-      object-fit:cover;
-    "
-  >
-
-  <h3 id="tiktokName">Compte TikTok</h3>
-
-  <p style="color:#22c55e;">
-    ● Compte connecté
-  </p>
-</div>
-  <script>
-// Charger le profil TikTok connecté
+// Profil TikTok connecté
 async function loadTikTokProfile() {
   const profileBox = document.getElementById("tiktokProfile");
 
@@ -354,12 +394,8 @@ async function loadTikTokProfile() {
       return;
     }
 
-    document.getElementById("tiktokAvatar").src =
-      data.profile.avatar_url;
-
-    document.getElementById("tiktokName").textContent =
-      data.profile.display_name;
-
+    document.getElementById("tiktokAvatar").src = data.profile.avatar_url;
+    document.getElementById("tiktokName").textContent = data.profile.display_name;
     profileBox.hidden = false;
 
   } catch (error) {
@@ -369,13 +405,11 @@ async function loadTikTokProfile() {
 }
 
 loadTikTokProfile();
-</script>
-  <script>
-// Télécharger une vidéo originale importée par l'utilisateur
 
+// Téléchargement d'une vidéo originale
 const videoInput = document.getElementById("originalVideo");
 const videoPreview = document.getElementById("originalPreview");
-const downloadButton = document.getElementById("originalDownloadButton");
+const originalVideoButton = document.getElementById("originalDownloadButton");
 const originalMessage = document.getElementById("originalMessage");
 
 let originalVideoURL = null;
@@ -384,14 +418,12 @@ let originalVideoFile = null;
 videoInput.addEventListener("change", () => {
   const file = videoInput.files[0];
 
-  downloadButton.hidden = true;
+  originalVideoButton.hidden = true;
   videoPreview.hidden = true;
   originalVideoFile = null;
 
-  if (originalVideoURL) {
-    URL.revokeObjectURL(originalVideoURL);
-    originalVideoURL = null;
-  }
+  if (originalVideoURL) URL.revokeObjectURL(originalVideoURL);
+  originalVideoURL = null;
 
   if (!file) {
     originalMessage.textContent = "";
@@ -405,36 +437,28 @@ videoInput.addEventListener("change", () => {
 
   originalVideoFile = file;
   originalVideoURL = URL.createObjectURL(file);
-
   videoPreview.src = originalVideoURL;
   videoPreview.hidden = false;
-  downloadButton.hidden = false;
-
-  originalMessage.textContent =
-    "Vidéo prête : " + file.name;
+  originalVideoButton.hidden = false;
+  originalMessage.textContent = "Vidéo prête : " + file.name;
 });
 
-downloadButton.addEventListener("click", () => {
+originalVideoButton.addEventListener("click", () => {
   if (!originalVideoFile || !originalVideoURL) {
     originalMessage.textContent = "Aucune vidéo sélectionnée.";
     return;
   }
 
   const link = document.createElement("a");
-
   link.href = originalVideoURL;
   link.download = originalVideoFile.name;
-
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   originalMessage.textContent = "Téléchargement lancé !";
 });
-</script>
-  
-<script>
-// Télécharger une photo sélectionnée par l'utilisateur
+
+// Téléchargement d'une photo originale
 const photoInput = document.getElementById("originalPhoto");
 const photoPreview = document.getElementById("photoPreview");
 const photoDownloadButton = document.getElementById("photoDownloadButton");
@@ -450,10 +474,8 @@ photoInput.addEventListener("change", () => {
   photoPreview.hidden = true;
   originalPhotoFile = null;
 
-  if (originalPhotoURL) {
-    URL.revokeObjectURL(originalPhotoURL);
-    originalPhotoURL = null;
-  }
+  if (originalPhotoURL) URL.revokeObjectURL(originalPhotoURL);
+  originalPhotoURL = null;
 
   if (!file) {
     photoMessage.textContent = "";
@@ -467,7 +489,6 @@ photoInput.addEventListener("change", () => {
 
   originalPhotoFile = file;
   originalPhotoURL = URL.createObjectURL(file);
-
   photoPreview.src = originalPhotoURL;
   photoPreview.hidden = false;
   photoDownloadButton.hidden = false;
@@ -486,7 +507,6 @@ photoDownloadButton.addEventListener("click", () => {
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   photoMessage.textContent = "Téléchargement lancé !";
 });
 </script>
