@@ -85,8 +85,15 @@
   placeholder="Collez votre lien ici..."
 >
 
-<button type="button" onclick="alert('LE BOUTON FONCTIONNE !'); checkLink();">
+<button type="button" onclick="
+  try {
+    checkLink().catch(error => alert('ERREUR : ' + error.message));
+  } catch(error) {
+    alert('ERREUR : ' + error.message);
+  }
+">
   CONTINUER
+</button>
 </button>
 <p id="message"></p>
 
