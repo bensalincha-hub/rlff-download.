@@ -156,18 +156,24 @@ function changeLanguage(lang) {
 
 
 
+
+<script>
 async function checkLink() {
   const input = document.getElementById("videoLink");
   const message = document.getElementById("message");
   const preview = document.getElementById("videoPreview");
   const platform = document.getElementById("platformName");
   const player = document.getElementById("tiktokPlayer");
+  const downloadButton = document.getElementById("downloadButton");
 
   const link = input.value.trim();
-  const downloadButton = document.getElementById("downloadButton");
-downloadButton.hidden = true;
+
+  downloadButton.hidden = true;
+  downloadButton.disabled = false;
+  downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
   player.innerHTML = "";
   preview.hidden = true;
+  message.textContent = "";
 
   let url;
 
@@ -181,18 +187,31 @@ downloadButton.hidden = true;
   const host = url.hostname.toLowerCase();
 
   const isTikTok =
-    host === "tiktok.com" || host.endsWith(".tiktok.com");
+    host === "tiktok.com" ||
+    host.endsWith(".tiktok.com");
 
   const isInstagram =
-    host === "instagram.com" || host.endsWith(".instagram.com");
+    host === "instagram.com" ||
+    host.endsWith(".instagram.com") ||
+    host === "instagr.am";
 
-  if (url.protocol !== "https:" || (!isTikTok && !isInstagram)) {
+  if (
+    url.protocol !== "https:" ||
+    (!isTikTok && !isInstagram)
+  ) {
     message.textContent = "Lien non reconnu.";
+    return;
+  }
+
+  if (isInstagram && !/^\/(reel|p|tv)\//.test(url.pathname)) {
+    message.textContent =
+      "Lien Instagram non valide. Utilise un Reel ou une publication.";
     return;
   }
 
   preview.hidden = false;
 
+  // PLATEFORME TIKTOK
   if (isTikTok) {
     message.textContent = "Vérification du lien TikTok...";
     platform.textContent = "Plateforme : TikTok";
@@ -205,13 +224,16 @@ downloadButton.hidden = true;
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || "Impossible de reconnaître ce lien.");
+        throw new Error(
+          data.error || "Impossible de reconnaître ce lien."
+        );
       }
 
-      const videoId = data.videoId;
-
       const iframe = document.createElement("iframe");
-      iframe.src = "https://www.tiktok.com/player/v1/" + videoId;
+
+      iframe.src =
+        "https://www.tiktok.com/player/v1/" + data.videoId;
+
       iframe.width = "100%";
       iframe.height = "580";
       iframe.allow = "fullscreen";
@@ -220,38 +242,47 @@ downloadButton.hidden = true;
 
       player.appendChild(iframe);
 
-            message.textContent = "Lien TikTok reconnu !";
-
+      message.textContent = "Lien TikTok reconnu !";
       downloadButton.hidden = false;
-
-      downloadButton.onclick = () => {
-        const downloadUrl =
-          "/download?url=" + encodeURIComponent(link);
-
-        downloadButton.disabled = true;
-        downloadButton.textContent = "TÉLÉCHARGEMENT EN COURS...";
-
-        window.location.href = downloadUrl;
-
-        setTimeout(() => {
-          downloadButton.disabled = false;
-          downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
-        }, 3000);
-      };
 
     } catch (error) {
       message.textContent = error.message;
       player.innerHTML = "";
+      return;
     }
-
-  } else {
-    platform.textContent = "Plateforme : Instagram";
-    message.textContent =
-      "Lien Instagram reconnu. Son lecteur sera ajouté ensuite.";
   }
+
+  // PLATEFORME INSTAGRAM
+  else {
+    platform.textContent = "Plateforme : Instagram";
+
+    message.textContent =
+      "Lien Instagram reconnu ! Tu peux lancer le téléchargement.";
+
+    downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
+    downloadButton.hidden = false;
+  }
+
+  // TÉLÉCHARGEMENT POUR LES DEUX PLATEFORMES
+  downloadButton.onclick = () => {
+    const downloadUrl =
+      "/download?url=" + encodeURIComponent(link);
+
+    downloadButton.disabled = true;
+    downloadButton.textContent =
+      "TÉLÉCHARGEMENT EN COURS...";
+
+    window.location.href = downloadUrl;
+
+    setTimeout(() => {
+      downloadButton.disabled = false;
+      downloadButton.textContent = "TÉLÉCHARGER LA VIDÉO";
+    }, 5000);
+  };
 
   message.style.color = "#a855f7";
 }
+</script>
 
 
 </script>
