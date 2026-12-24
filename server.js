@@ -4,6 +4,12 @@ const path = require("path");
 const dns = require("dns").promises;
 const net = require("net");
 const crypto = require("crypto");
+const fs = require("fs");
+const os = require("os");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+
+const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -136,87 +142,117 @@ app.get("/resolve", async (req, res) => {
   }
 });
 
-// Télécharger un fichier média depuis une URL directe autorisée
+
+// Télécharger une vidéo TikTok publique autorisée
 app.get("/download", async (req, res) => {
+  let tempDir;
+
   try {
-    const mediaUrl = new URL(req.query.url || "");
+    const input = String(req.query.url || "");
 
-    if (
-      mediaUrl.protocol !== "https:" ||
-      !["media.example.com"].includes(mediaUrl.hostname)
-    ) {
+    if (!input || input.length > 2048) {
       return res.status(400).json({
         success: false,
-        message: "Source média non autorisée."
+        message: "Lien TikTok manquant ou invalide."
       });
     }
 
-    const addresses = await dns.lookup(mediaUrl.hostname, {
-      all: true,
-      verbatim: true
-    });
+    const videoUrl = new URL(input);
 
-    if (!addresses.length || addresses.some(a => !isPublicIP(a.address))) {
-      return res.status(400).json({
-        success: false,
-        message: "Adresse réseau non autorisée."
-      });
-    }
+    await validateTikTokURL(videoUrl);
 
-    const response = await fetch(mediaUrl, {
-      redirect: "error",
-      signal: AbortSignal.timeout(30000)
-    });
-
-    if (!response.ok) {
-      return res.status(502).json({
-        success: false,
-        message: "Le fichier média est inaccessible."
-      });
-    }
-
-    const contentType = response.headers.get("content-type") || "";
-
-    if (!/^(video\/|image\/)/i.test(contentType)) {
-      return res.status(415).json({
-        success: false,
-        message: "Le lien ne contient pas un fichier vidéo ou image."
-      });
-    }
-
-    const size = Number(response.headers.get("content-length") || 0);
-
-    if (size > 100 * 1024 * 1024) {
-      return res.status(413).json({
-        success: false,
-        message: "Le fichier dépasse la limite de 100 Mo."
-      });
-    }
-
-    res.setHeader("Content-Type", contentType);
-    res.setHeader(
-      "Content-Disposition",
-      'attachment; filename="rlff-media"'
+    tempDir = await fs.promises.mkdtemp(
+      path.join(os.tmpdir(), "rlff-")
     );
 
-    const buffer = Buffer.from(await response.arrayBuffer());
+    const outputTemplate = path.join(
+      tempDir,
+      "video.%(ext)s"
+    );
 
-    if (buffer.length > 100 * 1024 * 1024) {
-      return res.status(413).json({
-        success: false,
-        message: "Le fichier dépasse la limite de 100 Mo."
-      });
+    const ytdlp = path.join(
+      __dirname,
+      ".venv",
+      "bin",
+      "yt-dlp"
+    );
+
+    await execFileAsync(
+      ytdlp,
+      [
+        "--no-playlist",
+        "--no-warnings",
+        "--no-part",
+        "--max-filesize",
+        "100M",
+        "-f",
+        "best[ext=mp4]/best",
+        "--merge-output-format",
+        "mp4",
+        "-o",
+        outputTemplate,
+        "--",
+        videoUrl.href
+      ],
+      {
+        timeout: 120000,
+        maxBuffer: 2 * 1024 * 1024
+      }
+    );
+
+    const files = await fs.promises.readdir(tempDir);
+    const mediaFile = files.find(file =>
+      /^video\.(mp4|webm|mov)$/i.test(file)
+    );
+
+    if (!mediaFile) {
+      throw new Error("Fichier vidéo introuvable.");
     }
 
-    return res.send(buffer);
+    const filePath = path.join(tempDir, mediaFile);
+    const stats = await fs.promises.stat(filePath);
+
+    if (stats.size > 100 * 1024 * 1024) {
+      throw new Error("Vidéo supérieure à 100 Mo.");
+    }
+
+    res.download(
+      filePath,
+      "rlff-tiktok-video.mp4",
+      async (error) => {
+        await fs.promises.rm(tempDir, {
+          recursive: true,
+          force: true
+        }).catch(() => {});
+
+        if (error && !res.headersSent) {
+          res.status(500).json({
+            success: false,
+            message: "Échec de l'envoi de la vidéo."
+          });
+        }
+      }
+    );
 
   } catch (error) {
-    console.error("Erreur téléchargement :", error.message);
+    console.error(
+      "Erreur téléchargement TikTok :",
+      error.message
+    );
 
-    return res.status(400).json({
-      success: false,
-      message: "Impossible de récupérer ce média."
-    });
+    if (tempDir) {
+      await fs.promises.rm(tempDir, {
+        recursive: true,
+        force: true
+      }).catch(() => {});
+    }
+
+    if (!res.headersSent) {
+      res.status(400).json({
+        success: false,
+        message: "Impossible de récupérer cette vidéo TikTok."
+      });
+    }
   }
 });
 
