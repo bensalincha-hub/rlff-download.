@@ -22,6 +22,16 @@ const TIKTOK_REDIRECT_URI =
 const tiktokSessions = new Map();
 app.use(express.json());
 app.use(express.static(__dirname));
+app.get("/__rlff_check", (req, res) => {
+  const fs = require("fs");
+  const path = require("path");
+
+  res.json({
+    serverFolder: __dirname,
+    robotsExists: fs.existsSync(path.join(__dirname, "robots.txt")),
+    sitemapExists: fs.existsSync(path.join(__dirname, "sitemap.xml"))
+  });
+});
 
 // Afficher la page d'accueil
 app.get("/", (req, res) => {
