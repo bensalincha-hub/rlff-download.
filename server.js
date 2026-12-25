@@ -22,6 +22,30 @@ const TIKTOK_REDIRECT_URI =
 const tiktokSessions = new Map();
 app.use(express.json());
 app.use(express.static(__dirname));
+// ROBOTS.TXT
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(
+    "User-agent: *\n" +
+    "Allow: /\n\n" +
+    "Sitemap: https://rlff-download-3.onrender.com/sitemap.xml\n"
+  );
+});
+
+// SITEMAP.XML
+app.get("/sitemap.xml", (req, res) => {
+  res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://rlff-download-3.onrender.com/</loc>
+  </url>
+  <url>
+    <loc>https://rlff-download-3.onrender.com/terms</loc>
+  </url>
+  <url>
+    <loc>https://rlff-download-3.onrender.com/privacy</loc>
+  </url>
+</urlset>`);
+});
 app.get("/__rlff_check", (req, res) => {
   const fs = require("fs");
   const path = require("path");
