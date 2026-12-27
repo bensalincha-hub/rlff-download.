@@ -30,20 +30,13 @@ res.type("text/plain").send(
 "Sitemap: https://rlff-download-3.onrender.com/sitemap.xml\n"
 );
 });
-
-// SITEMAP.XML
 app.get("/sitemap.xml", (req, res) => {
-res.type("application/xml").send(<?xml version="1.0" encoding="UTF-8"?>   <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">   <url>   <loc>https://rlff-download-3.onrender.com/</loc>   </url>   <url>   <loc>https://rlff-download-3.onrender.com/terms</loc>   </url>   <url>   <loc>https://rlff-download-3.onrender.com/privacy</loc>   </url>   </urlset>);
-});
-app.get("/__rlff_check", (req, res) => {
-const fs = require("fs");
-const path = require("path");
-
-res.json({
-serverFolder: __dirname,
-robotsExists: fs.existsSync(path.join(__dirname, "robots.txt")),
-sitemapExists: fs.existsSync(path.join(__dirname, "sitemap.xml"))
-});
+  res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rlff-download-3.onrender.com/</loc></url>
+  <url><loc>https://rlff-download-3.onrender.com/terms</loc></url>
+  <url><loc>https://rlff-download-3.onrender.com/privacy</loc></url>
+</urlset>`);
 });
 
 // Afficher la page d'accueil
