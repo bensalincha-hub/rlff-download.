@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration — RLFF DOWNLOAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090510;color:#fff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:850px;margin:auto}.panel{background:#151020;border:1px solid #8d28d5;border-radius:16px;padding:20px;margin:16px 0}
+h1{color:#d34cff}label{display:block;margin:12px 0 6px;color:#ddd}input,select,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #70419a;background:#080510;color:#fff}
+button{padding:12px 16px;border:0;border-radius:9px;background:#9225df;color:#fff;font-weight:bold;margin:8px 5px 0 0}
+button.secondary{background:#42334f}button.danger{background:#9c283b}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ad{border:1px solid #59416c;border-radius:10px;padding:14px;margin:12px 0}.muted{color:#bcaecb;font-size:13px}.status{margin:12px 0;color:#d8b4fe;overflow-wrap:anywhere}
+@media(max-width:600px){.grid{grid-template-columns:1fr}body{padding:12px}}
+</style></head>
+<body><main>
+<h1>♛ RLFF DOWNLOAD — Administration</h1>
+<p class="muted">Espace privé de gestion des campagnes publicitaires.</p>
+<section id="login" class="panel">
+<h2>Connexion</h2><label for="password">Mot de passe administrateur</label>
+<input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Se connecter</button><p id="loginMsg" class="status"></p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><button id="logoutBtn" class="secondary">Déconnexion</button><button id="newBtn">+ Nouvelle publicité</button><p class="muted">Les campagnes enregistrées sont conservées dans le dépôt privé/public du projet GitHub via son API. Ne partage jamais le jeton GitHub.</p><div id="adsList"></div></div>
+<div id="editor" class="panel hidden"><h2 id="editorTitle">Nouvelle campagne</h2>
+<input id="adId" type="hidden">
+<label for="title">Titre de l'annonce *</label><input id="title" maxlength="90">
+<label for="description">Description</label><textarea id="description" maxlength="180" rows="2"></textarea>
+<label for="imageUrl">URL de l'image (facultatif, HTTPS)</label><input id="imageUrl" type="url" placeholder="https://...">
+<label for="targetUrl">Lien de destination *</label><input id="targetUrl" type="url" placeholder="https://...">
+<div class="grid"><div><label for="placement">Emplacement</label><select id="placement"><option value="top">Haut de page</option><option value="middle">Après la zone de téléchargement</option><option value="bottom">Bas de page</option></select></div>
+<div><label for="active">État</label><select id="active"><option value="true">Activée</option><option value="false">Désactivée</option></select></div>
+<div><label for="startDate">Date de début</label><input id="startDate" type="date"></div>
+<div><label for="endDate">Date de fin</label><input id="endDate" type="date"></div></div>
+<button id="saveBtn">Enregistrer la campagne</button><button id="cancelBtn" class="secondary">Annuler</button><p id="saveMsg" class="status"></p></div>
+</section><p id="globalMsg" class="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let ads=[];
+async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...options});const d=r.status===204?{}:await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Une erreur est survenue.");return d}
+function showDashboard(){ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");loadAds()}
+function showLogin(){ $("dashboard").classList.add("hidden");$("login").classList.remove("hidden")}
+async function loadAds(){try{const d=await api("/api/admin/ads");ads=d.ads||[];dStats=d.stats||{};render()}catch(e){showLogin();$("loginMsg").textContent=e.message}}
+function render(){const box=$("adsList");box.innerHTML="";if(!ads.length){box.textContent="Aucune campagne pour le moment.";return}
+ads.forEach(ad=>{const div=document.createElement("div");div.className="ad";const title=document.createElement("strong");title.textContent=ad.title;const info=document.createElement("p");info.className="muted";info.textContent=`${{top:"Haut",middle:"Milieu",bottom:"Bas"}[ad.placement]} • ${ad.active?"Activée":"Désactivée"} • ${ad.startDate||"Dès maintenant"} → ${ad.endDate||"Sans date de fin"}`;const stat=document.createElement("p");stat.className="muted";stat.textContent="Impressions : "+((dStats[ad.id]||{}).impressions||0)+" • Clics : "+((dStats[ad.id]||{}).clicks||0);const edit=document.createElement("button");edit.textContent="Modifier";edit.onclick=()=>editAd(ad);const del=document.createElement("button");del.textContent="Supprimer";del.className="danger";del.onclick=()=>deleteAd(ad.id);div.append(title,info,stat,edit,del);box.append(div)})}
+let dStats={};
+async function refresh(){try{const d=await api("/api/admin/ads");ads=d.ads||[];dStats=d.stats||{};render()}catch(e){$("globalMsg").textContent=e.message}}
+function openEditor(ad={}){$("editor").classList.remove("hidden");$("editorTitle").textContent=ad.id?"Modifier la campagne":"Nouvelle campagne";$("adId").value=ad.id||"";["title","description","imageUrl","targetUrl","placement","startDate","endDate"].forEach(k=>$(k).value=ad[k]||({placement:"middle"}[k]||""));$("active").value=String(ad.active!==false)}
+function editAd(ad){openEditor(ad);window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
+async function deleteAd(id){if(!confirm("Supprimer cette campagne ?"))return;try{ads=ads.filter(a=>a.id!==id);await api("/api/admin/ads",{method:"PUT",body:JSON.stringify({ads})});await refresh()}catch(e){$("globalMsg").textContent=e.message}}
+$("loginBtn").onclick=async()=>{try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("loginMsg").textContent="";showDashboard()}catch(e){$("loginMsg").textContent=e.message}};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("newBtn").onclick=()=>openEditor();$("cancelBtn").onclick=()=>$("editor").classList.add("hidden");
+$("saveBtn").onclick=async()=>{try{const ad={id:$("adId").value||undefined,title:$("title").value,description:$("description").value,imageUrl:$("imageUrl").value,targetUrl:$("targetUrl").value,placement:$("placement").value,startDate:$("startDate").value,endDate:$("endDate").value,active:$("active").value==="true"};const next=ads.filter(a=>a.id!==ad.id);next.push(ad);await api("/api/admin/ads",{method:"PUT",body:JSON.stringify({ads:next})});$("saveMsg").textContent="Campagne enregistrée."; $("editor").classList.add("hidden");await refresh()}catch(e){$("saveMsg").textContent=e.message}};
+$("logoutBtn").onclick=async()=>{try{await api("/api/admin/logout",{method:"POST"});showLogin()}catch(e){$("globalMsg").textContent=e.message}};
+refresh();
+</script></body></html>

@@ -52,6 +52,8 @@
     </p>
   </section>
 
+  <div id="ad-top" class="ad-slot" aria-label="Publicité"></div>
+
   <section class="download-options">
 
     <article class="option-card">
@@ -137,6 +139,8 @@
 
   </section>
 
+  <div id="ad-middle" class="ad-slot" aria-label="Publicité"></div>
+
   <nav class="language-selector" aria-label="Choisir la langue">
     <button type="button" class="language-active" data-lang="fr" onclick="changeLanguage('fr')">🇫🇷 Français</button>
     <button type="button" data-lang="en" onclick="changeLanguage('en')">🇬🇧 English</button>
@@ -178,6 +182,8 @@
     <p>● Compte connecté</p>
   </section>
 
+  <div id="ad-bottom" class="ad-slot" aria-label="Publicité"></div>
+
 </main>
 
 <footer class="footer">
@@ -194,6 +200,7 @@
   <div class="footer-links">
     <a href="/terms" id="termsLink">Conditions d'utilisation</a>
     <a href="/privacy" id="privacyLink">Politique de confidentialité</a>
+    <a href="/publicite">Publicité et partenariat</a>
   </div>
 </footer>
 
@@ -513,6 +520,43 @@ photoDownloadButton.addEventListener("click", () => {
   link.remove();
   photoMessage.textContent = "Téléchargement lancé !";
 });
+
+// Publicités RLFF DOWNLOAD
+async function loadPublicAds() {
+  try {
+    const response = await fetch("/api/ads");
+    if (!response.ok) return;
+    const ads = await response.json();
+    const slots = { top: "ad-top", middle: "ad-middle", bottom: "ad-bottom" };
+    Object.values(slots).forEach(id => { document.getElementById(id).innerHTML = ""; });
+    ads.forEach(ad => {
+      const slot = document.getElementById(slots[ad.placement]);
+      if (!slot) return;
+      const card = document.createElement("article");
+      card.className = "public-ad";
+      const label = document.createElement("small");
+      label.textContent = "PUBLICITÉ";
+      card.appendChild(label);
+      if (ad.imageUrl) {
+        const img = document.createElement("img");
+        img.src = ad.imageUrl; img.alt = ad.title; img.loading = "lazy";
+        card.appendChild(img);
+      }
+      const title = document.createElement("h3"); title.textContent = ad.title; card.appendChild(title);
+      if (ad.description) { const desc = document.createElement("p"); desc.textContent = ad.description; card.appendChild(desc); }
+      const link = document.createElement("a");
+      link.href = ad.targetUrl; link.target = "_blank"; link.rel = "noopener noreferrer sponsored";
+      link.textContent = "En savoir plus";
+      link.addEventListener("click", () => {
+        fetch(`/api/ads/${encodeURIComponent(ad.id)}/click`, { method: "POST", keepalive: true }).catch(() => {});
+      });
+      card.appendChild(link); slot.appendChild(card);
+      fetch(`/api/ads/${encodeURIComponent(ad.id)}/impression`, { method: "POST", keepalive: true }).catch(() => {});
+    });
+  } catch (error) { console.error("Publicités indisponibles :", error); }
+}
+loadPublicAds();
+
 </script>
 
 </body>

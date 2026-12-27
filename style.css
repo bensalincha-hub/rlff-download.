@@ -637,3 +637,14 @@ button {
     justify-content: center;
   }
 }
+
+
+/* Publicités */
+.ad-slot:empty { display: none; }
+.ad-slot { max-width: 1000px; margin: 22px auto; padding: 0 18px; }
+.public-ad { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 18px; border: 1px solid #70419a; border-radius: 16px; background: linear-gradient(145deg,#171024,#090611); }
+.public-ad small { color: #bcaecb; font-size: 10px; letter-spacing: 1.5px; }
+.public-ad h3 { color: #e8c7ff; font-size: 19px; }
+.public-ad p { color: #d4c7e2; font-size: 14px; }
+.public-ad img { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; }
+.public-ad a { display: inline-block; padding: 10px 18px; border-radius: 20px; background: #7814d9; color: white; text-decoration: none; font-weight: bold; }
