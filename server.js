@@ -17,19 +17,16 @@ const PORT = process.env.PORT || 3000;
 const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
 const TIKTOK_REDIRECT_URI =
   process.env.TIKTOK_REDIRECT_URI ||
-  "https://rlff-download-3.onrender.com/auth/tiktok/callback";
-
+  "https://rlff-download.onrender.com/auth/tiktok/callback";
+// Stockage temporaire des connexions TikTok
 const tiktokSessions = new Map();
-
 app.use(express.json());
-app.use(express.static(__dirname));
-
 // ROBOTS.TXT
 app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send(
     "User-agent: *\n" +
     "Allow: /\n\n" +
-    "Sitemap: https://rlff-download-3.onrender.com/sitemap.xml\n"
+    "Sitemap: https://rlff-download.onrender.com/sitemap.xml\n"
   );
 });
 
@@ -37,13 +34,25 @@ app.get("/robots.txt", (req, res) => {
 app.get("/sitemap.xml", (req, res) => {
   res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rlff-download-3.onrender.com/</loc></url>
-  <url><loc>https://rlff-download-3.onrender.com/terms</loc></url>
-  <url><loc>https://rlff-download-3.onrender.com/privacy</loc></url>
+  <url>
+    <loc>https://rlff-download.onrender.com/</loc>
+  </url>
+  <url>
+    <loc>https://rlff-download.onrender.com/terms</loc>
+  </url>
+  <url>
+    <loc>https://rlff-download.onrender.com/privacy</loc>
+  </url>
 </urlset>`);
 });
 
+// Les routes SEO doivent passer avant les fichiers statiques.
+app.use(express.static(__dirname));
+
 app.get("/__rlff_check", (req, res) => {
+  const fs = require("fs");
+  const path = require("path");
+
   res.json({
     serverFolder: __dirname,
     robotsExists: fs.existsSync(path.join(__dirname, "robots.txt")),
@@ -51,26 +60,31 @@ app.get("/__rlff_check", (req, res) => {
   });
 });
 
-// PAGES DU SITE
+// Afficher la page d'accueil
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Afficher les conditions d'utilisation
 app.get("/terms", (req, res) => {
   res.sendFile(path.join(__dirname, "terms.html"));
 });
 
+// Page publicité et partenariat
 app.get("/publicite", (req, res) => {
   res.sendFile(path.join(__dirname, "advertise.html"));
 });
 
+// Afficher la politique de confidentialité
 app.get("/privacy", (req, res) => {
   res.sendFile(path.join(__dirname, "privacy.html"));
 });
 
-// VALIDATION DES ADRESSES
 function isTikTokHost(host) {
-  return host === "tiktok.com" || host.endsWith(".tiktok.com");
+  return (
+    host === "tiktok.com" ||
+    host.endsWith(".tiktok.com")
+  );
 }
 
 function isPublicIP(ip) {
@@ -80,9 +94,9 @@ function isPublicIP(ip) {
       p[0] === 10 ||
       p[0] === 127 ||
       p[0] === 0 ||
-      (p[0] === 169 && p[1] === 254) ||
-      (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
-      (p[0] === 192 && p[1] === 168) ||
+      p[0] === 169 && p[1] === 254 ||
+      p[0] === 172 && p[1] >= 16 && p[1] <= 31 ||
+      p[0] === 192 && p[1] === 168 ||
       p[0] >= 224
     );
   }
@@ -100,6 +114,7 @@ function isPublicIP(ip) {
 
   return false;
 }
+
 
 async function validateTikTokURL(url) {
   if (url.protocol !== "https:" || !isTikTokHost(url.hostname)) {
@@ -125,7 +140,10 @@ function isInstagramHost(host) {
 }
 
 async function validateInstagramURL(url) {
-  if (url.protocol !== "https:" || !isInstagramHost(url.hostname)) {
+  if (
+    url.protocol !== "https:" ||
+    !isInstagramHost(url.hostname)
+  ) {
     throw new Error("Adresse Instagram non autorisée");
   }
 
@@ -134,12 +152,14 @@ async function validateInstagramURL(url) {
     verbatim: true
   });
 
-  if (!addresses.length || addresses.some(a => !isPublicIP(a.address))) {
+  if (
+    !addresses.length ||
+    addresses.some(a => !isPublicIP(a.address))
+  ) {
     throw new Error("Adresse réseau non autorisée");
   }
 }
 
-// RÉSOLUTION DES LIENS TIKTOK
 app.get("/resolve", async (req, res) => {
   try {
     let current = new URL(req.query.url || "");
@@ -194,7 +214,10 @@ app.get("/resolve", async (req, res) => {
   }
 });
 
-// TÉLÉCHARGEMENT TIKTOK ET INSTAGRAM
+
+
+
+// Télécharger une vidéo TikTok publique autorisée
 app.get("/download", async (req, res) => {
   let tempDir;
 
@@ -210,6 +233,7 @@ app.get("/download", async (req, res) => {
 
     const videoUrl = new URL(input);
 
+    
     if (isTikTokHost(videoUrl.hostname)) {
       await validateTikTokURL(videoUrl);
     } else if (isInstagramHost(videoUrl.hostname)) {
@@ -217,12 +241,14 @@ app.get("/download", async (req, res) => {
     } else {
       throw new Error("Plateforme non autorisée");
     }
-
     tempDir = await fs.promises.mkdtemp(
       path.join(os.tmpdir(), "rlff-")
     );
 
-    const outputTemplate = path.join(tempDir, "video.%(ext)s");
+    const outputTemplate = path.join(
+      tempDir,
+      "video.%(ext)s"
+    );
 
     const ytdlp = path.join(
       __dirname,
@@ -287,34 +313,37 @@ app.get("/download", async (req, res) => {
         }
       }
     );
+
   } catch (error) {
-    console.error("ERREUR COMPLÈTE YT-DLP :", {
-      message: error.message,
-      code: error.code,
-      stderr: error.stderr,
-      stdout: error.stdout
-    });
 
-    if (tempDir) {
-      await fs.promises.rm(tempDir, {
-        recursive: true,
-        force: true
-      }).catch(() => {});
-    }
-
-    if (!res.headersSent) {
-      res.status(400).json({
-        success: false,
-        message: "Impossible de récupérer cette vidéo. Vérifie le lien ou réessaie."
-      });
-    }
-  }
+  console.error("ERREUR COMPLÈTE YT-DLP :", {
+  message: error.message,
+  code: error.code,
+  stderr: error.stderr,
+  stdout: error.stdout
 });
 
-// CONNEXION TIKTOK
+  if (tempDir) {
+    await fs.promises.rm(tempDir, {
+      recursive: true,
+      force: true
+    }).catch(() => {});
+  }
+
+  if (!res.headersSent) {
+    res.status(400).json({
+      success: false,
+      message: "Impossible de récupérer cette vidéo. Vérifie le lien ou réessaie."
+    });
+  }
+}
+});
+// Démarrer la connexion TikTok
 app.get("/auth/tiktok", (req, res) => {
   if (!TIKTOK_CLIENT_KEY) {
-    return res.status(500).send("Configuration TikTok incomplète.");
+    return res.status(500).send(
+      "Configuration TikTok incomplète."
+    );
   }
 
   const state = crypto.randomBytes(32).toString("hex");
@@ -338,7 +367,7 @@ app.get("/auth/tiktok", (req, res) => {
   );
 });
 
-// RETOUR DE CONNEXION TIKTOK
+/// Recevoir le retour et échanger le code contre les jetons TikTok
 app.get("/auth/tiktok/callback", async (req, res) => {
   const cookies = (req.headers.cookie || "").split(";");
 
@@ -356,15 +385,21 @@ app.get("/auth/tiktok/callback", async (req, res) => {
   );
 
   if (!savedState || savedState !== req.query.state) {
-    return res.status(403).send("Échec de la vérification de sécurité.");
+    return res.status(403).send(
+      "Échec de la vérification de sécurité."
+    );
   }
 
   if (req.query.error) {
-    return res.status(400).send("Connexion refusée par TikTok.");
+    return res.status(400).send(
+      "Connexion refusée par TikTok."
+    );
   }
 
   if (!req.query.code) {
-    return res.status(400).send("Code de connexion manquant.");
+    return res.status(400).send(
+      "Code de connexion manquant."
+    );
   }
 
   if (!TIKTOK_CLIENT_KEY || !process.env.TIKTOK_CLIENT_SECRET) {
@@ -423,15 +458,17 @@ app.get("/auth/tiktok/callback", async (req, res) => {
     return res.send(
       "Connexion TikTok réussie ! RLFF DOWNLOAD a reçu l'autorisation."
     );
+
   } catch (error) {
     console.error("Erreur de connexion TikTok :", error.message);
+
     return res.status(500).send(
       "Une erreur est survenue pendant la connexion TikTok."
     );
   }
 });
 
-// INFORMATIONS DU COMPTE TIKTOK
+// Récupérer les informations du compte TikTok connecté
 app.get("/api/tiktok/me", async (req, res) => {
   try {
     const cookies = (req.headers.cookie || "").split(";");
@@ -450,6 +487,7 @@ app.get("/api/tiktok/me", async (req, res) => {
         message: "Veuillez d'abord connecter votre compte TikTok."
       });
     }
+    
 
     const session = tiktokSessions.get(sessionId);
 
@@ -477,8 +515,10 @@ app.get("/api/tiktok/me", async (req, res) => {
       success: true,
       profile: data.data.user
     });
+
   } catch (error) {
     console.error("Erreur profil :", error.message);
+
     return res.status(500).json({
       success: false,
       message: "Erreur pendant la récupération du profil."
@@ -486,8 +526,8 @@ app.get("/api/tiktok/me", async (req, res) => {
   }
 });
 
-// ---------------- RLFF PUBLICITE / ADMIN ----------------
 
+// ---------------- RLFF PUBLICITE / ADMIN ----------------
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const ADMIN_COOKIE_SECRET = process.env.ADMIN_COOKIE_SECRET || "";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
@@ -495,63 +535,34 @@ const GITHUB_OWNER = process.env.GITHUB_OWNER || "bensalincha-hub";
 const GITHUB_REPO = process.env.GITHUB_REPO || "rlff-download";
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
 const ADS_FILE_PATH = "data/ads.json";
-
 const adminSessions = new Map();
 const adStats = new Map();
-
-let adsCache = {
-  ads: [],
-  sha: null,
-  loadedAt: 0
-};
+let adsCache = { ads: [], sha: null, loadedAt: 0 };
 
 function safeEqual(a, b) {
   const aa = Buffer.from(String(a));
   const bb = Buffer.from(String(b));
-
-  return aa.length === bb.length &&
-    crypto.timingSafeEqual(aa, bb);
+  return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
 }
-
 function signAdminToken(token) {
-  return crypto
-    .createHmac("sha256", ADMIN_COOKIE_SECRET)
-    .update(token)
-    .digest("hex");
+  return crypto.createHmac("sha256", ADMIN_COOKIE_SECRET).update(token).digest("hex");
 }
-
 function adminAuth(req, res, next) {
-  const raw = (req.headers.cookie || "")
-    .split(";")
-    .map(x => x.trim())
+  const raw = (req.headers.cookie || "").split(";").map(x => x.trim())
     .find(x => x.startsWith("rlff_admin="));
-
-  if (!raw || !ADMIN_COOKIE_SECRET) {
-    return res.status(401).json({
-      error: "Connexion administrateur requise."
-    });
-  }
-
+  if (!raw || !ADMIN_COOKIE_SECRET) return res.status(401).json({ error: "Connexion administrateur requise." });
   const value = raw.slice("rlff_admin=".length);
   const parts = value.split(".");
-
-  if (
-    parts.length !== 2 ||
-    !safeEqual(parts[1], signAdminToken(parts[0]))
-  ) {
+  if (parts.length !== 2 || !safeEqual(parts[1], signAdminToken(parts[0]))) {
     return res.status(401).json({ error: "Session invalide." });
   }
-
   const expiry = adminSessions.get(parts[0]);
-
   if (!expiry || expiry < Date.now()) {
     adminSessions.delete(parts[0]);
     return res.status(401).json({ error: "Session expirée." });
   }
-
   next();
 }
-
 function cleanAd(input) {
   const ad = {
     id: String(input.id || crypto.randomUUID()).slice(0, 80),
@@ -559,281 +570,118 @@ function cleanAd(input) {
     description: String(input.description || "").trim().slice(0, 180),
     imageUrl: String(input.imageUrl || "").trim().slice(0, 1000),
     targetUrl: String(input.targetUrl || "").trim().slice(0, 1000),
-    placement: ["top", "middle", "bottom"].includes(input.placement)
-      ? input.placement
-      : "middle",
+    placement: ["top", "middle", "bottom"].includes(input.placement) ? input.placement : "middle",
     startDate: String(input.startDate || "").slice(0, 10),
     endDate: String(input.endDate || "").slice(0, 10),
     active: input.active === true
   };
-
   for (const key of ["imageUrl", "targetUrl"]) {
     if (ad[key]) {
       let u;
-
-      try {
-        u = new URL(ad[key]);
-      } catch {
-        throw new Error("Adresse publicitaire invalide.");
-      }
-
-      if (u.protocol !== "https:") {
-        throw new Error("Les liens publicitaires doivent utiliser HTTPS.");
-      }
+      try { u = new URL(ad[key]); } catch { throw new Error("Adresse publicitaire invalide."); }
+      if (u.protocol !== "https:") throw new Error("Les liens publicitaires doivent utiliser HTTPS.");
     }
   }
-
-  if (!ad.title || !ad.targetUrl) {
-    throw new Error("Le titre et le lien de destination sont obligatoires.");
-  }
-
-  if (ad.startDate && ad.endDate && ad.endDate < ad.startDate) {
-    throw new Error("La date de fin doit être après la date de début.");
-  }
-
+  if (!ad.title || !ad.targetUrl) throw new Error("Le titre et le lien de destination sont obligatoires.");
+  if (ad.startDate && ad.endDate && ad.endDate < ad.startDate) throw new Error("La date de fin doit être après la date de début.");
   return ad;
 }
-
-// COMMUNICATION AVEC GITHUB
 async function githubAdsRequest(method, body) {
-  if (!GITHUB_TOKEN) {
-    throw new Error("Stockage non configuré : ajoute GITHUB_TOKEN dans Render.");
-  }
-
+  if (!GITHUB_TOKEN) throw new Error("Stockage non configuré : ajoute GITHUB_TOKEN dans Render.");
   const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ADS_FILE_PATH}`;
-
   const headers = {
     "Authorization": `Bearer ${GITHUB_TOKEN}`,
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "Content-Type": "application/json"
   };
-
-  const response = await fetch(url, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined
-  });
-
+  const response = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.message || "Erreur du stockage GitHub.");
-  }
-
+  if (!response.ok) throw new Error(data.message || "Erreur du stockage GitHub.");
   return data;
 }
-
 async function loadAds(force = false) {
-  if (!force && Date.now() - adsCache.loadedAt < 30000) {
-    return adsCache.ads;
-  }
-
-  if (!GITHUB_TOKEN) {
-    return adsCache.ads;
-  }
-
+  if (!force && Date.now() - adsCache.loadedAt < 30000) return adsCache.ads;
+  if (!GITHUB_TOKEN) return adsCache.ads;
   try {
     const data = await githubAdsRequest("GET");
     const decoded = Buffer.from(data.content || "", "base64").toString("utf8");
     const parsed = JSON.parse(decoded);
-
-    adsCache = {
-      ads: Array.isArray(parsed.ads) ? parsed.ads : [],
-      sha: data.sha,
-      loadedAt: Date.now()
-    };
+    adsCache = { ads: Array.isArray(parsed.ads) ? parsed.ads : [], sha: data.sha, loadedAt: Date.now() };
   } catch (error) {
-    if (!String(error.message).includes("Not Found")) {
-      console.error("Chargement des publicités :", error.message);
-    }
-
-    if (!adsCache.loadedAt) {
-      adsCache = {
-        ads: [],
-        sha: null,
-        loadedAt: Date.now()
-      };
-    }
+    if (!String(error.message).includes("Not Found")) console.error("Chargement des publicités :", error.message);
+    if (!adsCache.loadedAt) adsCache = { ads: [], sha: null, loadedAt: Date.now() };
   }
-
   return adsCache.ads;
 }
-
 async function saveAds(ads) {
-  if (!GITHUB_TOKEN) {
-    throw new Error(
-      "Ajoute GITHUB_TOKEN dans les variables Render avant d'enregistrer les annonces."
-    );
-  }
-
-  await loadAds(true);
-
+  if (!GITHUB_TOKEN) throw new Error("Ajoute GITHUB_TOKEN dans les variables Render avant d'enregistrer les annonces.");
+  const current = await loadAds(true);
   const payload = {
     message: "Mise à jour des campagnes RLFF DOWNLOAD",
-    content: Buffer.from(
-      JSON.stringify({ ads }, null, 2)
-    ).toString("base64"),
+    content: Buffer.from(JSON.stringify({ ads }, null, 2)).toString("base64"),
     branch: GITHUB_BRANCH
   };
-
-  if (adsCache.sha) {
-    payload.sha = adsCache.sha;
-  }
-
+  if (adsCache.sha) payload.sha = adsCache.sha;
   const data = await githubAdsRequest("PUT", payload);
-
-  adsCache = {
-    ads,
-    sha: data.content?.sha || null,
-    loadedAt: Date.now()
-  };
-
+  adsCache = { ads, sha: data.content?.sha || null, loadedAt: Date.now() };
   return ads;
 }
-
 function isAdLive(ad) {
   const today = new Date().toISOString().slice(0, 10);
-
-  return (
-    ad.active &&
-    (!ad.startDate || ad.startDate <= today) &&
-    (!ad.endDate || ad.endDate >= today)
-  );
+  return ad.active && (!ad.startDate || ad.startDate <= today) && (!ad.endDate || ad.endDate >= today);
 }
-
-// TABLEAU DE BORD ADMINISTRATEUR
-app.get("/admin", (req, res) => {
-  res.sendFile(path.join(__dirname, "admin.html"));
-});
-
+app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
 app.post("/api/admin/login", (req, res) => {
-  if (!ADMIN_PASSWORD || !ADMIN_COOKIE_SECRET) {
-    return res.status(503).json({
-      error: "Configure ADMIN_PASSWORD et ADMIN_COOKIE_SECRET dans Render."
-    });
-  }
-
+  if (!ADMIN_PASSWORD || !ADMIN_COOKIE_SECRET) return res.status(503).json({ error: "Configure ADMIN_PASSWORD et ADMIN_COOKIE_SECRET dans Render." });
   const password = String(req.body?.password || "");
-
-  if (!safeEqual(password, ADMIN_PASSWORD)) {
-    return res.status(401).json({ error: "Mot de passe incorrect." });
-  }
-
+  if (!safeEqual(password, ADMIN_PASSWORD)) return res.status(401).json({ error: "Mot de passe incorrect." });
   const token = crypto.randomBytes(32).toString("hex");
-
-  adminSessions.set(
-    token,
-    Date.now() + 8 * 60 * 60 * 1000
-  );
-
-  res.setHeader(
-    "Set-Cookie",
-    `rlff_admin=${token}.${signAdminToken(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`
-  );
-
+  adminSessions.set(token, Date.now() + 8 * 60 * 60 * 1000);
+  res.setHeader("Set-Cookie", `rlff_admin=${token}.${signAdminToken(token)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`);
   res.json({ success: true });
 });
-
 app.post("/api/admin/logout", adminAuth, (req, res) => {
-  const raw = (req.headers.cookie || "")
-    .split(";")
-    .map(x => x.trim())
-    .find(x => x.startsWith("rlff_admin="));
-
-  if (raw) {
-    adminSessions.delete(
-      raw.slice("rlff_admin=".length).split(".")[0]
-    );
-  }
-
-  res.setHeader(
-    "Set-Cookie",
-    "rlff_admin=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
-  );
-
+  const raw = (req.headers.cookie || "").split(";").map(x => x.trim()).find(x => x.startsWith("rlff_admin="));
+  if (raw) adminSessions.delete(raw.slice("rlff_admin=".length).split(".")[0]);
+  res.setHeader("Set-Cookie", "rlff_admin=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0");
   res.json({ success: true });
 });
-
 app.get("/api/admin/ads", adminAuth, async (req, res) => {
   try {
     const ads = await loadAds(true);
-
-    res.json({
-      ads,
-      stats: Object.fromEntries(adStats)
-    });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+    res.json({ ads, stats: Object.fromEntries(adStats) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
-
 app.put("/api/admin/ads", adminAuth, async (req, res) => {
   try {
-    if (!Array.isArray(req.body?.ads) || req.body.ads.length > 100) {
-      return res.status(400).json({
-        error: "Liste de campagnes invalide."
-      });
-    }
-
+    if (!Array.isArray(req.body?.ads) || req.body.ads.length > 100) return res.status(400).json({ error: "Liste de campagnes invalide." });
     const ads = req.body.ads.map(cleanAd);
-
     await saveAds(ads);
-
-    res.json({
-      success: true,
-      ads
-    });
-  } catch (e) {
-    res.status(400).json({ error: e.message });
-  }
+    res.json({ success: true, ads });
+  } catch (e) { res.status(400).json({ error: e.message }); }
 });
-
-// PUBLICITES VISIBLES
 app.get("/api/ads", async (req, res) => {
   const ads = await loadAds();
   res.json(ads.filter(isAdLive));
 });
-
 app.post("/api/ads/:id/impression", async (req, res) => {
   const ads = await loadAds();
-
-  if (!ads.some(a => a.id === req.params.id && isAdLive(a))) {
-    return res.sendStatus(404);
-  }
-
-  const s = adStats.get(req.params.id) || {
-    impressions: 0,
-    clicks: 0
-  };
-
-  s.impressions++;
-  adStats.set(req.params.id, s);
-
+  if (!ads.some(a => a.id === req.params.id && isAdLive(a))) return res.sendStatus(404);
+  const s = adStats.get(req.params.id) || { impressions: 0, clicks: 0 };
+  s.impressions++; adStats.set(req.params.id, s);
   res.sendStatus(204);
 });
-
 app.post("/api/ads/:id/click", async (req, res) => {
   const ads = await loadAds();
-
-  if (!ads.some(a => a.id === req.params.id && isAdLive(a))) {
-    return res.sendStatus(404);
-  }
-
-  const s = adStats.get(req.params.id) || {
-    impressions: 0,
-    clicks: 0
-  };
-
-  s.clicks++;
-  adStats.set(req.params.id, s);
-
+  if (!ads.some(a => a.id === req.params.id && isAdLive(a))) return res.sendStatus(404);
+  const s = adStats.get(req.params.id) || { impressions: 0, clicks: 0 };
+  s.clicks++; adStats.set(req.params.id, s);
   res.sendStatus(204);
 });
-
 // ---------------- FIN RLFF PUBLICITE / ADMIN ----------------
 
-// DÉMARRAGE DU SERVEUR
+// Démarrer le serveur après le chargement de toutes les routes
 app.listen(PORT, () => {
   console.log(`RLFF DOWNLOAD running on port ${PORT}`);
 });
