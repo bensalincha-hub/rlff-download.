@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 3000;
 const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
 const TIKTOK_REDIRECT_URI =
   process.env.TIKTOK_REDIRECT_URI ||
-  "https://rlff-download.onrender.com/auth/tiktok/callback";
+  "https://rlff-download-3.onrender.com/auth/tiktok/callback";
 // Stockage temporaire des connexions TikTok
 const tiktokSessions = new Map();
 app.use(express.json());
@@ -26,7 +26,7 @@ app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send(
     "User-agent: *\n" +
     "Allow: /\n\n" +
-    "Sitemap: https://rlff-download.onrender.com/sitemap.xml\n"
+    "Sitemap: https://rlff-download-3.onrender.com/sitemap.xml\n"
   );
 });
 
@@ -35,13 +35,13 @@ app.get("/sitemap.xml", (req, res) => {
   res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://rlff-download.onrender.com/</loc>
+    <loc>https://rlff-download-3.onrender.com/</loc>
   </url>
   <url>
-    <loc>https://rlff-download.onrender.com/terms</loc>
+    <loc>https://rlff-download-3.onrender.com/terms</loc>
   </url>
   <url>
-    <loc>https://rlff-download.onrender.com/privacy</loc>
+    <loc>https://rlff-download-3.onrender.com/privacy</loc>
   </url>
 </urlset>`);
 });
